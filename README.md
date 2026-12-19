@@ -7,7 +7,7 @@ A small Telugu language model, built from scratch, that answers Panchangam
 |---|---|
 | 1. [Panchangam engine](#stage-1-panchangam-engine) (the tool) | done |
 | 2. [Telugu corpus and tokenizer](#stage-2-telugu-corpus-and-tokenizer) | done |
-| 3. Pretrain a small Llama-style Telugu model (10M → 50M → 125M) | next |
+| 3. [Pretrain a small Llama-style model](#stage-3-pretraining) (10M → 50M → 125M) | 10M done |
 | 4. Tool-use training data generated from the engine | |
 | 5. Evaluation: tool-call accuracy, faithfulness, Telugu fluency | |
 | 6. Serve: API, chat UI, GGUF build for Ollama | |
@@ -187,6 +187,87 @@ tok = load_tokenizer("artifacts/tokenizer/telugu-bpe-16k.json")
 tok.encode("రేపు రాహుకాలం ఎప్పుడు?").tokens
 ```
 
+## Stage 3: Pretraining
+
+A Llama-style decoder written out in full in
+[telugu_llm/model/model.py](telugu_llm/model/model.py): RMSNorm, rotary
+position embeddings, SwiGLU, grouped-query attention, no biases, output layer
+tied to the embedding. Three sizes, same code:
+
+| Preset | Params | Shape | Context | Tokens (20 per param) | Time on RTX 4050 laptop |
+|---|---:|---|---:|---:|---|
+| tiny | 10.1M | dim 256, 8 layers, 8 heads (4 KV) | 512 | 202M | **46 min** (done) |
+| small | ~44M | dim 512, 12 layers | 1024 | ~0.9B | overnight (estimate) |
+| base | ~123M | dim 768, 16 layers | 1024 | ~2.5B | days; rent a GPU |
+
+### Training data
+
+The Stage 2 clean text, encoded with the 16k tokenizer (316M training tokens).
+Each training sequence is drawn from one source with these probabilities:
+
+| Source | Train tokens | Share of training |
+|---|---:|---:|
+| Telugu web text (Sangraha) | 87M | 46% |
+| Telugu Wikipedia | 45M | 22% |
+| Simple English Wikipedia | 72M | 15% |
+| Romanized Telugu (Sangraha synthetic) | 90M | 6% |
+| Telugu romanized by `romanize.py` | 14M | 6% |
+| Panchangam text from the engine | 9M | 5% |
+
+### How a step works
+
+Random 512-token windows from the mix, 32 per step (16k tokens), bfloat16
+mixed precision, AdamW (β 0.9/0.95, weight decay 0.1 on matrices only),
+gradient clipping at 1.0, learning rate warmed up over 2% of steps to 2e-3,
+then cosine decay to 10%. Every 500 steps: validation loss per source on
+held-out text, sample continuations, checkpoint.
+
+### Result: tiny (10M)
+
+Validation loss (cross-entropy per token, lower is better) on held-out text.
+An untrained model scores about 9.7 (ln 16384, a uniform guess):
+
+| Source | Step 500 | Step 1,000 | Step 6,000 | Final (12,326) |
+|---|---:|---:|---:|---:|
+| Telugu web text | 5.83 | 5.31 | 4.46 | 4.13 |
+| Telugu Wikipedia | 4.94 | 4.38 | 3.53 | 3.22 |
+| English | 5.00 | 4.47 | 3.50 | 3.16 |
+| Tenglish (Sangraha) | 5.28 | 4.60 | 3.64 | 3.30 |
+| Tenglish (romanized) | 5.70 | 5.10 | 4.20 | 3.85 |
+| Panchangam text | 1.03 | 0.80 | 0.43 | 0.33 |
+| **Mix** | 5.23 | 4.70 | 3.84 | **3.53** |
+
+Loss was still falling at the end, so a bigger model or more tokens will help.
+The Panchangam text is very regular, so its loss is low: the model has
+learned the format, not the astronomy (that is the engine's job).
+
+Samples from the final model (temperature 0.8):
+
+* **రేపు హైదరాబాద్‌లో** 2017లో జరిగిన తెలంగాణ జిల్లాల పునర్వ్యవస్థీకరణకు ముందు ఈ గ్రామం పాత నిజామాబాద్ జిల్లా లోని ఉప్పల్ మండలంలో ఉండేది…
+* **ఈరోజు తిథి** ఏకాదశి సందర్భంగా శుక్రవారం ఉదయం 7 గంటలకు గణేషుడికి అభిషేకం చేసే అవకాశం లేదని…
+* **ee roju** nundi taargallo okkokkaru. jantuvulu okkokka dhanyam undhi…
+* **The capital of India**. The Treaty of Shilambur in the 2008 Indian Nassa Dwarg…
+
+Fluent-sounding Telugu sentence structure, invented facts: that is what a
+10M-parameter model learns from 200M tokens. It is a base model; it does
+not follow instructions or answer questions yet (Stage 4).
+
+The training log and settings are in [artifacts/pretrain/tiny/](artifacts/pretrain/tiny/).
+Weights (`checkpoints/`, 38 MB) are not in Git.
+
+### Reproduce
+
+```powershell
+pip install torch --index-url https://download.pytorch.org/whl/cu128
+pip install -e ".[dev,data,train]"
+python -m telugu_llm.pretrain.prepare               # ~16 min -> data/pretrain/*.bin
+python -m telugu_llm.pretrain.train --preset tiny   # ~46 min on an RTX 4050 laptop
+python -m telugu_llm.pretrain.sample "ఈరోజు తిథి" -n 3
+```
+
+`--resume` continues from `checkpoints/<run>/last.pt`; `--max-steps 100`
+is a quick smoke test.
+
 ## Project layout
 
 ```
@@ -200,11 +281,15 @@ telugu_llm/
   data/                Stage 2: sources, download, cleaning, corpus mix,
                        romanize.py (Telugu -> Tenglish)
   tokenizer/           Stage 2: tokenizer spec, training, evaluation
+  model/               Stage 3: Llama-style transformer and size presets
+  pretrain/            Stage 3: token files, data mix, training loop, sampling
 artifacts/tokenizer/   trained tokenizers and report
+artifacts/pretrain/    training logs and settings
 tests/
   test_published.py    engine vs. a published panchangam
   test_invariants.py   engine properties that must always hold
   test_tokenizer.py    pre-tokenization, cleaning, trained tokenizer
   test_romanize.py     Telugu -> Tenglish rules
+  test_model.py        model shapes, causality, RoPE, sizes, can it learn
 data/                  downloaded and cleaned text (not in Git)
 ```

@@ -17,6 +17,9 @@ data = [
     "regex>=2024.0",
     "tiktoken>=0.7",
 ]
+# Stage 3: pretraining. Install torch from the PyTorch index for CUDA:
+#   pip install torch --index-url https://download.pytorch.org/whl/cu128
+train = ["torch>=2.4", "numpy>=1.26"]
 
 [build-system]
 requires = ["setuptools>=68"]
