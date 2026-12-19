@@ -23,19 +23,25 @@ import pyarrow.parquet as pq
 
 from .clean import Deduper, clean_docs
 from .download import local_path
-from .sources import SOURCES
+from .romanize import Romanizer, load_dictionary
+from .sources import SOURCES, TEXT_SOURCES
 from .synthetic import synthetic_docs
 
 CLEAN_DIR = Path("data/clean")
 TOK_DIR = Path("data/tokenizer")
 
-# Tokenizer mix, in characters. ~80% Telugu, ~15% English, ~5% Panchangam.
+# Tokenizer mix, in characters. About 75% Telugu script, 14% English,
+# 8% romanized Telugu (Tenglish), 3-4% Panchangam engine output.
 MIX_CHARS = {
     "te_wiki": 100_000_000,
     "te_sangraha": 140_000_000,
     "en_simplewiki": 45_000_000,
+    "te_latn_sangraha": 13_000_000,   # machine-romanized running text
 }
-SYNTHETIC_DAYS = 2000   # about 15M characters
+# Our own Telugu text romanized with human spelling variants (romanize.py).
+# Taken from te_sangraha documents that are NOT in the Telugu-script mix.
+ROMANIZED_CHARS = 10_000_000
+SYNTHETIC_DAYS = 2000   # about 13M characters, including a Tenglish rendering
 
 
 def _bucket(text: str, n: int = 100) -> int:
@@ -98,9 +104,10 @@ def build_mix() -> dict:
     TOK_DIR.mkdir(parents=True, exist_ok=True)
     stats = json.loads((CLEAN_DIR / "stats.json").read_text(encoding="utf-8"))
     out = {}
+    keep: dict[str, int] = {}
     for key, budget in MIX_CHARS.items():
         total = stats[key]["chars_train"]
-        keep_per_10k = min(10_000, round(10_000 * budget / max(total, 1)))
+        keep[key] = keep_per_10k = min(10_000, round(10_000 * budget / max(total, 1)))
         chars = 0
         with open(TOK_DIR / f"{key}.txt", "w", encoding="utf-8") as f:
             for doc in iter_clean_docs(CLEAN_DIR / f"{key}.train.txt"):
@@ -108,9 +115,23 @@ def build_mix() -> dict:
                     f.write(doc + "\n")
                     chars += len(doc)
         out[key] = chars
+
+    romanize = Romanizer(load_dictionary(), seed=0)
+    chars = 0
+    with open(TOK_DIR / "te_romanized.txt", "w", encoding="utf-8") as f:
+        for doc in iter_clean_docs(CLEAN_DIR / "te_sangraha.train.txt"):
+            if _bucket(doc, 10_000) < keep["te_sangraha"]:
+                continue        # already in the mix in Telugu script
+            doc = romanize(doc)
+            f.write(doc + "\n")
+            chars += len(doc)
+            if chars >= ROMANIZED_CHARS:
+                break
+    out["te_romanized"] = chars
+
     chars = 0
     with open(TOK_DIR / "panchangam_synthetic.txt", "w", encoding="utf-8") as f:
-        for doc in synthetic_docs(SYNTHETIC_DAYS):
+        for doc in synthetic_docs(SYNTHETIC_DAYS, romanizer=romanize):
             f.write(doc + "\n")
             chars += len(doc)
     out["panchangam_synthetic"] = chars
@@ -121,7 +142,7 @@ def build_mix() -> dict:
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("step", choices=["clean", "mix"])
-    ap.add_argument("--sources", nargs="*", default=list(SOURCES))
+    ap.add_argument("--sources", nargs="*", default=TEXT_SOURCES)
     a = ap.parse_args(argv)
 
     if a.step == "clean":

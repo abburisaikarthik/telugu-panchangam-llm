@@ -50,4 +50,29 @@ SOURCES: dict[str, Source] = {s.key: s for s in [
         license="CC-BY-SA-3.0",
         note="Simple English Wikipedia: plain English, because users also ask in English.",
     ),
+    Source(
+        key="te_latn_sangraha",
+        repo_id="ai4bharat/sangraha",
+        # 1 of 64 files (~182 MB). Machine-romanized Telugu (Wikipedia translated
+        # into Telugu, then transliterated to Latin script).
+        files=("synthetic/tel_Latn/wiki_tel_Latn_0000_of_0063.parquet",),
+        text_column="text",
+        language="te_Latn",
+        license="CC-BY-4.0",
+        note="AI4Bharat Sangraha synthetic: romanized Telugu running text.",
+    ),
+    Source(
+        key="te_xlit",
+        repo_id="ai4bharat/Aksharantar",
+        # A zip of word pairs (Telugu word, how people romanize it), not parquet:
+        # used by romanize.py for spelling variants and by the Tenglish eval.
+        files=("tel.zip",),
+        text_column="",
+        language="te_Latn",
+        license="CC-BY",
+        note="AI4Bharat Aksharantar: Telugu words with human romanizations.",
+    ),
 ]}
+
+# Sources that hold running text (parquet with a text column) and go through clean.
+TEXT_SOURCES = [k for k, s in SOURCES.items() if s.text_column]

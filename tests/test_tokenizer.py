@@ -84,6 +84,7 @@ def tok():
     "రేపు హైదరాబాద్‌లో రాహుకాలం ఎప్పుడు?",
     "Rahu Kalam today is 09:27 AM - 10:50 AM.",
     "😀 ₹500 ¿mixed? తెలుగు\n\ttabs",
+    "repu hyderabad lo rahukalam eppudu?",
 ])
 def test_round_trip(tok, text):
     assert tok.decode(tok.encode(text, add_special_tokens=False).ids) == text
@@ -98,4 +99,10 @@ def test_special_tokens_have_their_ids(tok):
 @needs_trained
 def test_common_telugu_words_are_short(tok):
     for word in ["తెలుగు", " రాహుకాలం", " నక్షత్రం"]:
+        assert len(tok.encode(word, add_special_tokens=False).ids) <= 3, word
+
+
+@needs_trained
+def test_common_tenglish_words_are_short(tok):
+    for word in [" rahukalam", " nakshatram", " tithi", " eppudu", " ivala"]:
         assert len(tok.encode(word, add_special_tokens=False).ids) <= 3, word

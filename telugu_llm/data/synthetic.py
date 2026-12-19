@@ -11,15 +11,17 @@ from __future__ import annotations
 import json
 import random
 from datetime import date, timedelta
-from typing import Iterator
+from typing import Callable, Iterator
 
 from panchangam import CITIES, compute_panchangam
 from panchangam.__main__ import render
 
 
-def synthetic_docs(n_days: int, seed: int = 0) -> Iterator[str]:
+def synthetic_docs(n_days: int, seed: int = 0,
+                   romanizer: Callable[[str], str] | None = None) -> Iterator[str]:
     """One document per random (date, city): Telugu text, English text
-    and the JSON tool output."""
+    and the JSON tool output. With a romanizer, also the Telugu text in
+    Latin letters (Tenglish)."""
     rng = random.Random(seed)
     cities = sorted(CITIES)
     start = date(2015, 1, 1)
@@ -27,5 +29,8 @@ def synthetic_docs(n_days: int, seed: int = 0) -> Iterator[str]:
     for _ in range(n_days):
         d = start + timedelta(days=rng.randrange(span))
         p = compute_panchangam(d, rng.choice(cities))
-        yield "\n".join([render(p, "te"), render(p, "en"),
-                         json.dumps(p.to_dict(), ensure_ascii=False)])
+        te = render(p, "te")
+        parts = [te, render(p, "en"), json.dumps(p.to_dict(), ensure_ascii=False)]
+        if romanizer is not None:
+            parts.insert(1, romanizer(te))
+        yield "\n".join(parts)

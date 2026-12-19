@@ -95,22 +95,50 @@ Telugu-heavy corpus. The trained files are in
 Tokens per word on held-out text, which no tokenizer was trained on
 (lower is better):
 
-| Tokenizer | Vocab | Telugu | English | Panchangam |
-|---|---:|---:|---:|---:|
-| ours 8k | 8,192 | 2.22 | 2.22 | 4.84 |
-| **ours 16k** | 16,384 | **1.98** | 1.94 | 4.63 |
-| ours 32k | 32,768 | 1.80 | 1.72 | 4.51 |
-| GPT-2 | 50,257 | 20.62 | 1.37 | 7.07 |
-| GPT-4 | 100,277 | 13.29 | 1.39 | 5.93 |
-| GPT-4o | 200,019 | 3.30 | 1.37 | 4.33 |
+| Tokenizer | Vocab | Telugu | English | Tenglish text | Tenglish words | Panchangam |
+|---|---:|---:|---:|---:|---:|---:|
+| ours 8k | 8,192 | 2.25 | 2.22 | 3.14 | 4.09 | 4.86 |
+| **ours 16k** | 16,384 | **2.01** | 1.95 | **2.68** | 3.63 | 4.64 |
+| ours 32k | 32,768 | 1.82 | 1.74 | 2.28 | 3.22 | 4.53 |
+| GPT-2 | 50,257 | 20.62 | 1.37 | 3.44 | 3.99 | 7.07 |
+| GPT-4 | 100,277 | 13.29 | 1.39 | 3.22 | 3.73 | 5.93 |
+| GPT-4o | 200,019 | 3.30 | 1.37 | 2.91 | 3.34 | 4.33 |
 
-With a vocabulary 12 times smaller, ours needs 40% fewer tokens than GPT-4o
-for Telugu, and 6.7 times fewer than GPT-4. For a model, fewer tokens per
+*Tenglish text* is romanized Telugu running text (Sangraha, held out);
+*Tenglish words* are single words as people actually spell them (Aksharantar
+test split, never used for training).
+
+With a vocabulary 12 times smaller, ours needs 39% fewer tokens than GPT-4o
+for Telugu, and 6.6 times fewer than GPT-4. For a model, fewer tokens per
 sentence means more text fits in its context window and training is cheaper.
 
 **Default: 16k.** The embedding table costs vocab × width parameters: at
 width 768 that is 12.6M for 16k but 25.2M for 32k, a fifth of a 125M model,
 for only 9% fewer Telugu tokens.
+
+### Romanized Telugu (Tenglish)
+
+People often type Telugu in Latin letters: "repu rahukalam entha?". The
+first version had no such text and split it like English. Adding about 8%
+Tenglish to the mix changed the 16k tokenizer like this:
+
+| 16k tokenizer | Telugu | English | Tenglish text | Tenglish words |
+|---|---:|---:|---:|---:|
+| without Tenglish | 1.98 | 1.94 | 4.37 | 4.99 |
+| with Tenglish | 2.01 | 1.95 | 2.68 | 3.63 |
+
+39% fewer tokens for Tenglish text and 27% fewer for human-spelled words,
+for 1.5% more on Telugu script. GPT-4o is still slightly better on single
+human-spelled words (3.34), because people spell the same word many ways.
+
+The Tenglish comes from three places:
+
+* romanized Telugu running text from Sangraha (machine-transliterated);
+* our own Telugu text romanized by [romanize.py](telugu_llm/data/romanize.py),
+  which writes the way people type (no accents, `th`/`t`, `aa`/`a`, `v`/`w`
+  variants) and often uses real human spellings from the Aksharantar word list.
+  The romanizer produces the human spelling for 59% of unseen test words;
+* Panchangam answers from our engine, rendered in Tenglish.
 
 ### Design choices
 
@@ -130,10 +158,13 @@ for only 9% fewer Telugu tokens.
 
 | Source | License | Raw | After cleaning | In tokenizer mix |
 |---|---|---:|---:|---:|
-| [Telugu Wikipedia](https://huggingface.co/datasets/wikimedia/wikipedia) (Nov 2023) | CC-BY-SA-3.0 | 274M chars | 176M chars | 34% |
-| [AI4Bharat Sangraha](https://huggingface.co/datasets/ai4bharat/sangraha), Telugu, 1 of 41 files | CC-BY-4.0 | 356M chars | 341M chars | 48% |
-| [Simple English Wikipedia](https://huggingface.co/datasets/wikimedia/wikipedia) | CC-BY-SA-3.0 | 267M chars | 213M chars | 15% |
-| Panchangam text from our engine | this repo | | | 3% |
+| [Telugu Wikipedia](https://huggingface.co/datasets/wikimedia/wikipedia) (Nov 2023) | CC-BY-SA-3.0 | 274M chars | 176M chars | 31% |
+| [AI4Bharat Sangraha](https://huggingface.co/datasets/ai4bharat/sangraha), Telugu, 1 of 41 files | CC-BY-4.0 | 356M chars | 341M chars | 44% |
+| [Simple English Wikipedia](https://huggingface.co/datasets/wikimedia/wikipedia) | CC-BY-SA-3.0 | 267M chars | 213M chars | 14% |
+| [AI4Bharat Sangraha](https://huggingface.co/datasets/ai4bharat/sangraha) synthetic, romanized Telugu, 1 of 64 files | CC-BY-4.0 | 306M chars | 299M chars | 4% |
+| Sangraha Telugu romanized by `romanize.py` | CC-BY-4.0 | | | 3% |
+| [AI4Bharat Aksharantar](https://huggingface.co/datasets/ai4bharat/Aksharantar), Telugu word pairs | CC-BY | 2.4M pairs | | spellings only |
+| Panchangam text from our engine (Telugu, Tenglish, English, JSON) | this repo | | | 4% |
 
 Cleaning removed 606k duplicate paragraphs from Telugu Wikipedia (mostly
 templated village pages).
@@ -141,11 +172,11 @@ templated village pages).
 ### Reproduce
 
 ```powershell
-python -m telugu_llm.data.download --dry-run   # sizes (about 710 MB)
+python -m telugu_llm.data.download --dry-run   # sizes (about 965 MB)
 python -m telugu_llm.data.download
-python -m telugu_llm.data.build_corpus clean   # ~3 min -> data/clean/
-python -m telugu_llm.data.build_corpus mix     # ~1 min -> data/tokenizer/
-python -m telugu_llm.tokenizer.train           # ~13 min for 8k+16k+32k
+python -m telugu_llm.data.build_corpus clean   # ~4 min -> data/clean/
+python -m telugu_llm.data.build_corpus mix     # ~2 min -> data/tokenizer/
+python -m telugu_llm.tokenizer.train           # ~18 min for 8k+16k+32k
 python -m telugu_llm.tokenizer.evaluate        # -> artifacts/tokenizer/report.md
 ```
 
@@ -155,13 +186,6 @@ from telugu_llm.tokenizer import load_tokenizer
 tok = load_tokenizer("artifacts/tokenizer/telugu-bpe-16k.json")
 tok.encode("రేపు రాహుకాలం ఎప్పుడు?").tokens
 ```
-
-### Known gap
-
-Romanized Telugu ("repu rahukalam entha?") is tokenized like English
-because there is no romanized Telugu in the corpus. If Tenglish questions
-matter, add romanized text to the mix before Stage 3, since the tokenizer
-cannot change after pretraining starts.
 
 ## Project layout
 
@@ -173,12 +197,14 @@ panchangam/            Stage 1: the engine
   names.py, cities.py  Telugu/English names, places
   __main__.py          command-line tool
 telugu_llm/
-  data/                Stage 2: sources, download, cleaning, corpus mix
+  data/                Stage 2: sources, download, cleaning, corpus mix,
+                       romanize.py (Telugu -> Tenglish)
   tokenizer/           Stage 2: tokenizer spec, training, evaluation
 artifacts/tokenizer/   trained tokenizers and report
 tests/
   test_published.py    engine vs. a published panchangam
   test_invariants.py   engine properties that must always hold
   test_tokenizer.py    pre-tokenization, cleaning, trained tokenizer
+  test_romanize.py     Telugu -> Tenglish rules
 data/                  downloaded and cleaned text (not in Git)
 ```

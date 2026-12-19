@@ -29,8 +29,20 @@ EXAMPLES = [
     "రేపు హైదరాబాద్‌లో రాహుకాలం ఎప్పుడు?",
     "ఈరోజు తిథి ఏకాదశి, నక్షత్రం అశ్విని.",
     "repu rahukalam entha?",
+    "ee roju tithi enti? nakshatram cheppandi",
     "Rahu Kalam today is 09:27 AM - 10:50 AM.",
 ]
+
+
+def xlit_lines(words_per_line: int = 12) -> list[str]:
+    """Human romanizations from the Aksharantar test split (never used for
+    training), joined into lines so each word has its usual leading space."""
+    from telugu_llm.data.romanize import XLIT_ZIP, read_xlit
+    if not XLIT_ZIP.exists():
+        return []
+    words = [r.strip().lower() for _, r in read_xlit("test")]
+    return [" ".join(words[i:i + words_per_line])
+            for i in range(0, len(words), words_per_line)]
 
 
 def sample(paths: list[Path], max_chars: int) -> list[str]:
@@ -74,13 +86,19 @@ def main() -> int:
         "Telugu": sample([CLEAN_DIR / "te_wiki.val.txt", CLEAN_DIR / "te_sangraha.val.txt"],
                          SAMPLE_CHARS),
         "English": sample([CLEAN_DIR / "en_simplewiki.val.txt"], SAMPLE_CHARS // 2),
+        "Tenglish text": sample([CLEAN_DIR / "te_latn_sangraha.val.txt"], SAMPLE_CHARS // 2),
+        "Tenglish words": xlit_lines(),
         "Panchangam": [line for doc in synthetic_docs(60, seed=12345)
                        for line in doc.split("\n") if line],
     }
+    sets = {k: v for k, v in sets.items() if v}
     toks = load_all()
 
     lines = ["# Tokenizer evaluation", "",
              "Tokens per word on held-out text (lower is better).", "",
+             "- Tenglish text: machine-romanized Telugu (Sangraha synthetic, validation split).",
+             "- Tenglish words: human romanizations of single words (Aksharantar test split).",
+             "- Panchangam: engine output in Telugu, English and JSON.", "",
              "| Tokenizer | Vocab | " + " | ".join(sets) + " |",
              "|---|---:|" + "---:|" * len(sets)]
     for name, tok in toks.items():
