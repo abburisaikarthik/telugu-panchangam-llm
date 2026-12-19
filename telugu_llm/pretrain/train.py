@@ -31,7 +31,7 @@ import torch
 from telugu_llm.model import PRESETS, ModelConfig, Transformer
 from telugu_llm.tokenizer.spec import load_tokenizer
 
-from .data import MIX, TokenMix
+from .data import MIXES, TokenMix
 
 PROMPTS = [
     "రేపు హైదరాబాద్‌లో",
@@ -45,6 +45,7 @@ PROMPTS = [
 @dataclass
 class TrainConfig:
     preset: str = "tiny"
+    mix: str = ""                  # data mix name (data.MIXES); default = preset
     run: str = ""                  # checkpoint folder name; default = preset
     tokens: int = 0                # total training tokens; 0 = 20 x parameters
     batch_size: int = 32           # sequences per micro-batch
@@ -73,7 +74,8 @@ def lr_at(step: int, total: int, peak: float, warmup: int, min_ratio: float) -> 
 
 
 @torch.no_grad()
-def evaluate(model, val: TokenMix, tc: TrainConfig, T: int, device: str, ctx) -> dict:
+def evaluate(model, val: TokenMix, tc: TrainConfig, T: int, device: str, ctx,
+             mix: dict[str, float]) -> dict:
     model.eval()
     out = {}
     for name in val.names:
@@ -83,7 +85,7 @@ def evaluate(model, val: TokenMix, tc: TrainConfig, T: int, device: str, ctx) ->
             with ctx:
                 losses.append(model(x, y)[1].item())
         out[name] = sum(losses) / len(losses)
-    out["mix"] = sum(MIX[n] * out[n] for n in val.names) / sum(MIX.values())
+    out["mix"] = sum(mix[n] * out[n] for n in val.names) / sum(mix.values())
     model.train()
     return out
 
@@ -130,6 +132,7 @@ def main(argv=None) -> int:
     ctx = (torch.autocast("cuda", dtype=torch.bfloat16) if device == "cuda" else nullcontext())
 
     meta = TokenMix.meta()
+    mix = MIXES[tc.mix or tc.preset]
     mc = ModelConfig(**{**PRESETS[tc.preset].to_dict(), "vocab_size": meta["vocab_size"]})
     run_dir = Path("checkpoints") / (tc.run or tc.preset)
     run_dir.mkdir(parents=True, exist_ok=True)
@@ -159,12 +162,12 @@ def main(argv=None) -> int:
           f"{tokens_per_step:,} tokens, peak lr {peak_lr}, device {device}")
     (run_dir / "config.json").write_text(json.dumps(
         {"model": mc.to_dict(), "train": asdict(tc), "params": n_params,
-         "total_steps": total_steps, "mix": MIX}, indent=2))
+         "total_steps": total_steps, "mix": mix}, indent=2))
 
     fwd = torch.compile(model) if tc.compile else model
     tok = load_tokenizer(meta["tokenizer"])
-    train = TokenMix("train", seed=tc.seed + step)
-    val = TokenMix("val", seed=12345)
+    train = TokenMix("train", mix, seed=tc.seed + step)
+    val = TokenMix("val", mix, seed=12345)
     log = open(run_dir / "log.jsonl", "a", encoding="utf-8")
 
     stop = min(total_steps, step + tc.max_steps) if tc.max_steps else total_steps
@@ -201,7 +204,7 @@ def main(argv=None) -> int:
             log.flush()
 
         if step % tc.eval_every == 0 or step == stop:
-            ev = evaluate(model, val, tc, T, device, ctx)
+            ev = evaluate(model, val, tc, T, device, ctx, mix)
             print("  val " + "  ".join(f"{k} {v:.3f}" for k, v in ev.items()), flush=True)
             gens = samples(model, tok, device, ctx)
             for g in gens:

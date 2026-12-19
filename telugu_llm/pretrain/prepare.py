@@ -36,10 +36,10 @@ TOKENIZER = Path("artifacts/tokenizer/telugu-bpe-16k.json")
 OUT_DIR = Path("data/pretrain")
 EOS = "<|eos|>"
 
-# Romanized copy of part of te_sangraha (characters). Documents are picked
-# by hash so the romanized ones are not the most-used Telugu-script ones.
-ROMANIZED_TRAIN_CHARS = 40_000_000
-SYNTHETIC_TRAIN_DAYS = 3000
+# Romanized copy of half of the te_sangraha documents (picked by hash);
+# None = all of that half (~170M characters).
+ROMANIZED_TRAIN_CHARS: int | None = None
+SYNTHETIC_TRAIN_DAYS = 9000
 SYNTHETIC_VAL_DAYS = 60
 
 
@@ -74,7 +74,7 @@ def documents(source: str, split: str) -> Iterable[str]:
     return iter_clean_docs(CLEAN_DIR / f"{source}.{split}.txt")
 
 
-SOURCES = ["te_wiki", "te_sangraha", "en_simplewiki", "te_latn_sangraha",
+SOURCES = ["te_wiki", "te_sangraha", "te_sangraha_extra", "en_simplewiki", "te_latn_sangraha",
            "te_romanized", "panchangam"]
 
 
@@ -88,7 +88,7 @@ def write_bin(tok, docs: Iterable[str], path: Path) -> int:
     eos = tok.token_to_id(EOS)
     total = 0
     with open(path, "wb") as f:
-        for batch in _batches(docs, 512):
+        for batch in _batches(docs, 2048):
             enc = tok.encode_batch(batch, add_special_tokens=False)
             ids = np.fromiter(
                 itertools.chain.from_iterable(itertools.chain(e.ids, (eos,)) for e in enc),

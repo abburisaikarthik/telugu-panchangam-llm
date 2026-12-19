@@ -16,16 +16,32 @@ import torch
 
 DATA_DIR = Path("data/pretrain")
 
-# Share of training sequences from each source.
-# Telugu script 68%, English 15%, Tenglish 12%, Panchangam text 5%.
-MIX = {
-    "te_sangraha": 0.46,
-    "te_wiki": 0.22,
-    "en_simplewiki": 0.15,
-    "te_latn_sangraha": 0.06,
-    "te_romanized": 0.06,
-    "panchangam": 0.05,
+# Share of training sequences from each source, per model size. A bigger
+# model reads more tokens, so its mix leans on the largest sources to avoid
+# repeating the small ones too often (a few repeats are fine; many are not).
+MIXES = {
+    # tiny, 202M tokens: Telugu script 68%, English 15%, Tenglish 12%, Panchangam 5%.
+    "tiny": {
+        "te_sangraha": 0.46,
+        "te_wiki": 0.22,
+        "en_simplewiki": 0.15,
+        "te_latn_sangraha": 0.06,
+        "te_romanized": 0.06,
+        "panchangam": 0.05,
+    },
+    # small, ~0.9B tokens: Telugu script 69%, English 14%, Tenglish 13%, Panchangam 4%.
+    "small": {
+        "te_sangraha": 0.10,
+        "te_sangraha_extra": 0.47,
+        "te_wiki": 0.12,
+        "en_simplewiki": 0.14,
+        "te_latn_sangraha": 0.07,
+        "te_romanized": 0.06,
+        "panchangam": 0.04,
+    },
 }
+MIXES["base"] = MIXES["small"]
+MIX = MIXES["tiny"]
 
 
 class TokenMix:

@@ -42,6 +42,17 @@ SOURCES: dict[str, Source] = {s.key: s for s in [
         note="AI4Bharat Sangraha, verified Telugu web text: news, blogs, general writing.",
     ),
     Source(
+        key="te_sangraha_extra",
+        repo_id="ai4bharat/sangraha",
+        # 4 more of the 41 files (~1.45 GB), for pretraining only. A separate
+        # source so the Stage 2 tokenizer mix stays reproducible.
+        files=tuple(f"verified/tel/data-{i}.parquet" for i in range(1, 5)),
+        text_column="text",
+        language="te",
+        license="CC-BY-4.0",
+        note="AI4Bharat Sangraha, more verified Telugu web text (pretraining).",
+    ),
+    Source(
         key="en_simplewiki",
         repo_id="wikimedia/wikipedia",
         files=("20231101.simple/train-00000-of-00001.parquet",),
