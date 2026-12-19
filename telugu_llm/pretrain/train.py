@@ -21,6 +21,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import sys
 import time
 from contextlib import nullcontext
 from dataclasses import asdict, dataclass
@@ -64,6 +65,16 @@ class TrainConfig:
 
 
 DEFAULT_LR = {"tiny": 2e-3, "small": 1e-3, "base": 6e-4}
+
+
+def keep_awake() -> None:
+    """On Windows, ask the OS not to idle-sleep while this process runs.
+    Released automatically when training ends; changes no settings.
+    (A closed lid or choosing Sleep still sleeps.)"""
+    if sys.platform == "win32":
+        import ctypes
+        ES_CONTINUOUS, ES_SYSTEM_REQUIRED = 0x80000000, 0x00000001
+        ctypes.windll.kernel32.SetThreadExecutionState(ES_CONTINUOUS | ES_SYSTEM_REQUIRED)
 
 
 def lr_at(step: int, total: int, peak: float, warmup: int, min_ratio: float) -> float:
@@ -126,6 +137,7 @@ def main(argv=None) -> int:
     tc = TrainConfig(**a)
 
     device = "cuda" if torch.cuda.is_available() else "cpu"
+    keep_awake()
     torch.manual_seed(tc.seed)
     torch.backends.cuda.matmul.allow_tf32 = True
     torch.backends.cudnn.allow_tf32 = True
