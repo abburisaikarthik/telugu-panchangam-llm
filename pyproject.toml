@@ -8,13 +8,22 @@ dependencies = ["pyswisseph>=2.10"]
 
 [project.optional-dependencies]
 dev = ["pytest>=8"]
+# Stage 2: data pipeline and tokenizer. tokenizers 1.0 dropped training,
+# so stay on 0.x.
+data = [
+    "tokenizers>=0.21,<1",
+    "pyarrow>=15",
+    "huggingface_hub>=0.24",
+    "regex>=2024.0",
+    "tiktoken>=0.7",
+]
 
 [build-system]
 requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
-[tool.setuptools]
-packages = ["panchangam"]
+[tool.setuptools.packages.find]
+include = ["panchangam*", "telugu_llm*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
