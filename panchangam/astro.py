@@ -141,15 +141,21 @@ def find_previous_crossing(angle_fn: Callable[[float], float], target: float,
                            jd_before: float, search_back: float = 35.0) -> float:
     """Most recent Julian Day at or before `jd_before` when the angle reached
     `target`. Searches forward from `jd_before - search_back` and keeps the
-    last hit, which is simple and robust."""
+    last hit, which is simple and robust.
+
+    A hit up to 1 second after `jd_before` still counts: find_crossing only
+    pins a crossing down to 1 second, so a boundary crossed a fraction of a
+    second before `jd_before` can come back as just after it (this happened
+    for the nakshatra on 2027-02-10 in Hyderabad)."""
+    tol = 1.0 / 86400
     jd = jd_before - search_back
     last = None
     while True:
         try:
-            hit = find_crossing(angle_fn, target, jd, max_days=jd_before - jd + 1e-9)
+            hit = find_crossing(angle_fn, target, jd, max_days=jd_before - jd + tol)
         except RuntimeError:
             break
-        if hit > jd_before:
+        if hit > jd_before + tol:
             break
         last = hit
         jd = hit + 1e-4

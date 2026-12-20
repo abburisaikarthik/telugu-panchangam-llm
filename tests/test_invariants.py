@@ -67,3 +67,14 @@ def test_to_dict_is_json():
     d = compute_panchangam(date(2026, 12, 19)).to_dict()
     text = json.dumps(d, ensure_ascii=False)
     assert "రాహుకాలం" in text and d["tithi"][0]["name_en"] == "Dashami"
+
+
+def test_boundary_a_fraction_of_a_second_before_the_search_start():
+    # The nakshatra changed 0.46 s before sunrise - 1.2 days, where the span
+    # search starts; the 1-second bisection reported it just after, and the
+    # previous-crossing search used to fail with "no previous crossing found".
+    p = compute_panchangam(date(2027, 2, 10), "hyderabad")
+    for spans in (p.tithi, p.nakshatra, p.yoga, p.karana):
+        for a, b in zip(spans, spans[1:]):
+            assert a.end == b.start
+        assert spans[0].start <= p.sunrise < spans[-1].end
