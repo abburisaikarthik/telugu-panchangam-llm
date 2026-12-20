@@ -14,3 +14,6 @@ checkpoints/
 
 # Stage 5 cache of all results (report.md and answers-*.jsonl are kept)
 artifacts/eval/results.json
+
+# Stage 6 release bundles (weights)
+release/

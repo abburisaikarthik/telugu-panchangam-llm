@@ -46,35 +46,64 @@ class Turn:
 
 
 class Agent:
-    def __init__(self, ckpt: str = "checkpoints/sft2-small/best.pt", device: str | None = None) -> None:
+    def __init__(self, ckpt: str = "checkpoints/sft2-small/best.pt", device: str | None = None,
+                 tokenizer: str = TOKENIZER) -> None:
         self.device = device or ("cuda" if torch.cuda.is_available() else "cpu")
         ck = torch.load(ckpt, map_location=self.device)
-        self.model = Transformer(ModelConfig(**ck["model_config"])).to(self.device).eval()
-        self.model.load_state_dict(ck["model"])
-        self.ct = ChatTokenizer(load_tokenizer(TOKENIZER))
+        self.config = ModelConfig(**ck["model_config"])
+        self.model = Transformer(self.config).to(self.device).eval()
+        self.model.load_state_dict(ck["model"])     # fp16 release weights are cast to fp32 here
+        self.ct = ChatTokenizer(load_tokenizer(tokenizer))
+        self.params = self.model.num_params()
 
-    def _generate(self, messages, temperature: float, max_new: int) -> list[int]:
+    def _tokens(self, messages, temperature: float, max_new: int):
+        """Yield the model's next tokens (ints) until <|end|> (not yielded)."""
         ids, _ = self.ct.encode(messages, add_generation_prompt=True)
         x = torch.tensor([ids], device=self.device)
         ctx = (torch.autocast("cuda", dtype=torch.bfloat16) if self.device == "cuda"
                else torch.autocast("cpu", enabled=False))
         with ctx:
-            out = self.model.generate(x, max_new, temperature=temperature, top_k=20,
-                                      stop_id=self.ct.id["end"])
-        new = out[0, len(ids):].tolist()
-        return new[:-1] if new and new[-1] == self.ct.id["end"] else new
+            for t in self.model.stream(x, max_new, temperature=temperature, top_k=20,
+                                       stop_id=self.ct.id["end"]):
+                t = t.item()
+                if t == self.ct.id["end"]:
+                    return
+                yield t
 
-    def ask(self, question: str, today: date | None = None, city: str = "hyderabad",
-            temperature: float = 0.0, max_new: int = 320) -> Turn:
+    def _text_deltas(self, tokens):
+        """Turn a token stream into text pieces. A Telugu letter can span two
+        byte-level tokens, so a piece is held back while it ends mid-letter."""
+        ids, sent = [], ""
+        for t in tokens:
+            ids.append(t)
+            text = self.ct.tok.decode(ids)
+            if text.endswith("\ufffd"):
+                continue
+            if len(text) > len(sent):
+                yield text[len(sent):]
+                sent = text
+
+    def stream(self, question: str, today: date | None = None, city: str = "hyderabad",
+               temperature: float = 0.0, max_new: int = 320):
+        """One question, as events:
+            {"type": "tool_call", "text": ..., "call": {...} or None}
+            {"type": "tool_result", "result": {...}}
+            {"type": "token", "text": ...}            (pieces of the answer)
+            {"type": "done", "turn": Turn}
+        """
         today = today or tool.today_ist()
         msgs = [{"role": "system", "content": system_prompt(today, city)},
                 {"role": "user", "content": question}]
         turn = Turn(question, messages=msgs)
         t0 = time.perf_counter()
-        out = self._generate(msgs, temperature, max_new)
-        turn.generated += len(out) + 1
-        if out and out[0] == self.ct.id["tool_call"]:
-            text = self.ct.tok.decode(out[1:])
+
+        first = self._tokens(msgs, temperature, max_new)
+        head = next(first, None)
+        turn.generated += 1
+        if head == self.ct.id["tool_call"]:
+            rest = list(first)
+            turn.generated += len(rest) + 1
+            text = self.ct.tok.decode(rest)
             turn.tool_call_text = text
             try:
                 call = json.loads(text)
@@ -83,14 +112,36 @@ class Agent:
             except Exception as e:                   # bad JSON or a crash in the tool
                 turn.error = f"{type(e).__name__}: {e}"
                 turn.tool_result = {"error": "bad_tool_call"}
+            yield {"type": "tool_call", "text": text, "call": turn.tool_call}
+            yield {"type": "tool_result", "result": turn.tool_result}
             msgs += [{"role": "tool_call", "content": text},
                      {"role": "tool_result", "content": dumps(turn.tool_result)}]
-            out = self._generate(msgs, temperature, max_new)
-            turn.generated += len(out) + 1
-        turn.answer = self.ct.tok.decode(out).strip()
+            answer_tokens = self._tokens(msgs, temperature, max_new)
+        else:   # no tool: the first token already belongs to the answer
+            answer_tokens = (t for t in ([head] if head is not None else []) + list(first))
+
+        counted = []
+        def counting(tokens):
+            for t in tokens:
+                counted.append(t)
+                yield t
+
+        parts = []
+        for piece in self._text_deltas(counting(answer_tokens)):
+            parts.append(piece)
+            yield {"type": "token", "text": piece}
+        turn.generated += len(counted) + 1
+        turn.answer = "".join(parts).strip()
         turn.seconds = time.perf_counter() - t0
         msgs.append({"role": "assistant", "content": turn.answer})
-        return turn
+        yield {"type": "done", "turn": turn}
+
+    def ask(self, question: str, today: date | None = None, city: str = "hyderabad",
+            temperature: float = 0.0, max_new: int = 320) -> Turn:
+        for ev in self.stream(question, today, city, temperature, max_new):
+            if ev["type"] == "done":
+                return ev["turn"]
+        raise RuntimeError("stream ended without a result")
 
 
 def main(argv=None) -> int:

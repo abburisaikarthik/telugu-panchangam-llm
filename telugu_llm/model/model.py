@@ -175,32 +175,51 @@ class Transformer(nn.Module):
                   {"params": no_decay, "weight_decay": 0.0}]
         return torch.optim.AdamW(groups, lr=lr, betas=betas, fused=device_type == "cuda")
 
+    @staticmethod
+    def _sample(logits: torch.Tensor, temperature: float, top_k: int | None) -> torch.Tensor:
+        if temperature <= 0:
+            return logits.argmax(-1, keepdim=True)
+        logits = logits / temperature
+        if top_k:
+            kth = torch.topk(logits, min(top_k, logits.size(-1))).values[:, [-1]]
+            logits[logits < kth] = -float("inf")
+        return torch.multinomial(F.softmax(logits, dim=-1), 1)
+
+    @torch.no_grad()
+    def stream(self, idx: torch.Tensor, max_new_tokens: int, temperature: float = 0.8,
+               top_k: int | None = 50, stop_id: int | None = None):
+        """Yield new tokens one at a time (shape (B, 1)), using the KV cache:
+        the prompt is processed once, then each step feeds only the newest
+        token. Stops after stop_id, max_new_tokens or max_seq_len."""
+        cache = [{} for _ in self.layers]
+        idx = idx[:, -self.cfg.max_seq_len:]
+        pos = idx.size(1)
+        logits = self(idx, cache=cache)[0][:, -1, :].float()
+        for step in range(max_new_tokens):
+            nxt = self._sample(logits, temperature, top_k)
+            yield nxt
+            if stop_id is not None and (nxt == stop_id).all():
+                return
+            if step == max_new_tokens - 1 or pos >= self.cfg.max_seq_len:
+                return
+            logits = self(nxt, cache=cache, start_pos=pos)[0][:, -1, :].float()
+            pos += 1
+
     @torch.no_grad()
     def generate(self, idx: torch.Tensor, max_new_tokens: int, temperature: float = 0.8,
                  top_k: int | None = 50, stop_id: int | None = None,
                  use_cache: bool = True) -> torch.Tensor:
-        """Sample one token at a time. With the KV cache, generation stops at
-        max_seq_len; without it, the oldest tokens are dropped instead."""
-        cache = [{} for _ in self.layers] if use_cache else None
+        """Sample tokens and return idx with them appended. With the KV cache
+        (see stream) generation stops at max_seq_len; without it, the whole
+        sequence is re-run every step and the oldest tokens are dropped."""
         if use_cache:
             idx = idx[:, -self.cfg.max_seq_len:]
-            logits = self(idx, cache=cache)[0][:, -1, :].float()
-        for step in range(max_new_tokens):
-            if not use_cache:
-                logits = self(idx[:, -self.cfg.max_seq_len:])[0][:, -1, :].float()
-            if temperature <= 0:
-                nxt = logits.argmax(-1, keepdim=True)
-            else:
-                logits = logits / temperature
-                if top_k:
-                    kth = torch.topk(logits, min(top_k, logits.size(-1))).values[:, [-1]]
-                    logits[logits < kth] = -float("inf")
-                nxt = torch.multinomial(F.softmax(logits, dim=-1), 1)
+            new = list(self.stream(idx, max_new_tokens, temperature, top_k, stop_id))
+            return torch.cat([idx, *new], dim=1) if new else idx
+        for _ in range(max_new_tokens):
+            logits = self(idx[:, -self.cfg.max_seq_len:])[0][:, -1, :].float()
+            nxt = self._sample(logits, temperature, top_k)
             idx = torch.cat([idx, nxt], dim=1)
             if stop_id is not None and (nxt == stop_id).all():
                 break
-            if use_cache and step < max_new_tokens - 1:
-                if idx.size(1) >= self.cfg.max_seq_len:
-                    break
-                logits = self(nxt, cache=cache, start_pos=idx.size(1) - 1)[0][:, -1, :].float()
         return idx

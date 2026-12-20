@@ -10,7 +10,7 @@ A small Telugu language model, built from scratch, that answers Panchangam
 | 3. [Pretrain a small Llama-style model](#stage-3-pretraining) (10M → 50M → 125M) | 10M, 44M done |
 | 4. [Teach it to call the engine](#stage-4-tool-use) (fine-tuning on generated conversations) | done (44M) |
 | 5. [Evaluation](#stage-5-evaluation): hand-written questions, baselines, fluency, speed | done |
-| 6. Serve: API, chat UI, GGUF build for Ollama | |
+| 6. [Serving](#stage-6-serving): HTTP API, streaming chat page, release bundle | done |
 
 ## Stage 1: Panchangam engine
 
@@ -684,6 +684,107 @@ python -m telugu_llm.eval.run --models "round 2"
 
 `python -m telugu_llm.agent.chat` now uses the round-2 model.
 
+## Stage 6: Serving
+
+The model now runs as a small web service: a JSON API, a streaming chat page,
+and a release bundle of just the files needed to run it.
+
+```powershell
+python -m telugu_llm.serve.export   # ~3 min -> release/telugu-panchangam-44m/
+python -m telugu_llm.serve          # http://127.0.0.1:8000
+```
+
+Open http://127.0.0.1:8000 and ask a question. The answer appears as it is
+written, and underneath is the engine call the model made, with its full
+result one click away. So when the model misreads a question, you can see it.
+
+### The API
+
+| | |
+|---|---|
+| `POST /api/chat` | `{"question": "repu rahukalam eppudu?", "city": "vijayawada", "today": "2026-12-20"}` → answer, tool call, tool result, seconds, tokens. `city` (default city) and `today` are optional. |
+| `POST /api/chat/stream` | the same request; [Server-Sent Events](https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events) as they happen: `tool_call`, `tool_result`, `token` (pieces of the answer), `done` |
+| `GET /api/cities` | the 15 cities, with Telugu and English names |
+| `GET /health` | status, model, device, questions answered |
+
+```powershell
+curl.exe -s localhost:8000/api/chat -H "Content-Type: application/json" -d '{\"question\": \"repu rahukalam eppudu?\"}'
+```
+
+Bad requests get a 400 with a JSON error: a missing or overlong question
+(500 characters), a default city the engine does not have, a malformed date.
+Bodies are capped at 4 KB.
+
+### How it works
+
+* **Streaming.** The model's generation loop is now a generator
+  (`Transformer.stream`). It yields each token as the KV cache produces it,
+  and the agent turns those into events. Telugu letters often span two
+  byte-level tokens, so a piece of text is held back while it ends halfway
+  through a letter. `Agent.ask()` (used by the evaluation) runs the same
+  stream, and gave word-for-word the same answers as before on the Stage 5
+  questions.
+* **One question at a time.** The server is Python's standard
+  `http.server`, with a thread per connection and a lock around the model.
+  For a 44M model that answers in under a second, a queue is simpler than
+  batching. With 4 questions sent at once, all were answered in 2.9 s. A
+  request that waits more than 30 s gets a 503.
+* **CPU by default.** Stage 5 showed this model answers as fast on the CPU
+  as on the GPU, so the server leaves the GPU free (`--device cuda` to change).
+* **No new dependencies.** The server and page use only the standard
+  library and the existing PyTorch model: no web framework, no JavaScript
+  libraries, no fonts or CDNs. The page works offline.
+
+Measured on the laptop CPU, over HTTP, 20 questions:
+
+| | Median | Slowest |
+|---|---:|---:|
+| First words on screen | 0.36 s | |
+| Full answer | 0.78 s | 1.62 s |
+
+### The release bundle
+
+`python -m telugu_llm.serve.export` writes `release/telugu-panchangam-44m/`:
+
+| File | |
+|---|---|
+| `model.pt` | weights in float16, and the model config: 84 MB (training checkpoint: 167 MB) |
+| `tokenizer.json` | the 16k tokenizer |
+| `MODEL_CARD.md` | what the model is, how it was trained, how well it works, its limits |
+| `manifest.json` | size and SHA-256 of every file |
+
+Two things the export checks or fixes:
+
+* **float16 must not cost accuracy.** The export runs all 145 hand-written
+  questions on both versions and refuses to write a release if float16 gets
+  more than one fewer right. Both got 110 right, with identical answers. A
+  stricter check, identical answers on a few questions, failed at first.
+  "Sunrise in Chennai tomorrow" changed, but it went from wrong (Yamagandam) to
+  right (sunrise). Rounding can tip a question the model is unsure about
+  either way, so accuracy is the useful test.
+* **Tied weights stay tied.** The embedding and the output layer are one
+  tensor. Converting each name to float16 separately made two copies, and the
+  file grew from 84 to 100 MB. The export now converts each tensor once.
+
+The server uses the release when it exists, and the round-2 checkpoint
+otherwise. The release is not in Git (`release/` is ignored).
+
+### Not done: a GGUF build for Ollama
+
+The plan included converting the model for llama.cpp / Ollama. Two reasons
+it was left out:
+
+* **The tool loop would not move with it.** Ollama would run the model, but
+  the engine call, running the tool and feeding back its result happen in
+  this project's Python. An Ollama build would give answers with no real
+  times in them, or need this server in front of it anyway.
+* **The tokenizer is custom.** llama.cpp has to recognise the pre-tokenizer
+  (here a Telugu-aware regex from Stage 2), which means patching its
+  converter.
+
+It is a good exercise in model formats, but it would not make this
+assistant better.
+
 ## Project layout
 
 ```
@@ -702,6 +803,7 @@ telugu_llm/
   agent/               Stage 4: tool, chat format, conversation generator,
                        fine-tuning, chat loop, evaluation
   eval/                Stage 5: hand-written questions, scoring, model comparison
+  serve/               Stage 6: HTTP server, chat page (static/), release export
 artifacts/tokenizer/   trained tokenizers and report
 artifacts/pretrain/    training logs and settings
 artifacts/agent/       fine-tuning log, evaluation report
@@ -714,5 +816,7 @@ tests/
   test_model.py        model shapes, causality, RoPE, KV cache, sizes, can it learn
   test_agent.py        tool, chat format and loss mask, generated data, batching
   test_eval.py         hand-written questions are valid, the scorer is fair
+  test_serve.py        API routes, streaming, bad requests, Telugu text pieces
 data/                  downloaded and cleaned text (not in Git)
+release/               Stage 6 release bundle (not in Git)
 ```
