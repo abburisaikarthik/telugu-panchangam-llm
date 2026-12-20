@@ -90,3 +90,21 @@ def test_lr_schedule():
     assert lr_at(99, 1000, 1.0, 100, 0.1) == pytest.approx(1.0)
     assert lr_at(1000, 1000, 1.0, 100, 0.1) == pytest.approx(0.1)
     assert lr_at(550, 1000, 1.0, 100, 0.1) == pytest.approx(0.55)
+
+
+def test_kv_cache_matches_full_recompute():
+    torch.manual_seed(0)
+    m = Transformer(TINY).eval()
+    prompt = torch.randint(0, 97, (1, 5))
+    fast = m.generate(prompt, 10, temperature=0, use_cache=True)
+    slow = m.generate(prompt, 10, temperature=0, use_cache=False)
+    assert torch.equal(fast, slow)
+    # logits too, position by position
+    cache = [{} for _ in m.layers]
+    with torch.no_grad():
+        full = m(fast)[0]
+        step = m(fast[:, :5], cache=cache)[0]
+        assert torch.allclose(step, full[:, :5], atol=1e-5)
+        for t in range(5, fast.size(1)):
+            one = m(fast[:, t:t + 1], cache=cache, start_pos=t)[0]
+            assert torch.allclose(one[:, 0], full[:, t], atol=1e-4)

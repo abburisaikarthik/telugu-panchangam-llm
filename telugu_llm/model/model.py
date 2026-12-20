@@ -67,20 +67,31 @@ class Attention(nn.Module):
         self.wo = nn.Linear(cfg.n_heads * cfg.head_dim, cfg.dim, bias=False)
         self.dropout = cfg.dropout
 
-    def forward(self, x: torch.Tensor, cos: torch.Tensor, sin: torch.Tensor) -> torch.Tensor:
+    def forward(self, x: torch.Tensor, cos: torch.Tensor, sin: torch.Tensor,
+                cache: dict | None = None) -> torch.Tensor:
         B, T, _ = x.shape
         q = self.wq(x).view(B, T, self.n_heads, self.head_dim).transpose(1, 2)
         k = self.wk(x).view(B, T, self.n_kv_heads, self.head_dim).transpose(1, 2)
         v = self.wv(x).view(B, T, self.n_kv_heads, self.head_dim).transpose(1, 2)
         q, k = apply_rope(q, cos, sin), apply_rope(k, cos, sin)
+        # KV cache (generation only): keep every earlier token's keys and
+        # values, so each new token costs one position, not the whole prefix.
+        # Supported: a prompt into an empty cache, then one token at a time.
+        if cache is not None:
+            if "k" in cache:
+                assert T == 1, "after the prompt, feed one token at a time"
+                k = torch.cat([cache["k"], k], dim=2)
+                v = torch.cat([cache["v"], v], dim=2)
+            cache["k"], cache["v"] = k, v
         # Each key/value head is shared by a group of query heads.
         groups = self.n_heads // self.n_kv_heads
         if groups > 1:
             k = k.repeat_interleave(groups, dim=1)
             v = v.repeat_interleave(groups, dim=1)
         # Causal: position t attends only to positions <= t.
+        # A single new token may attend to everything before it.
         y = F.scaled_dot_product_attention(
-            q, k, v, is_causal=True, dropout_p=self.dropout if self.training else 0.0)
+            q, k, v, is_causal=T > 1, dropout_p=self.dropout if self.training else 0.0)
         return self.wo(y.transpose(1, 2).reshape(B, T, -1))
 
 
@@ -105,8 +116,8 @@ class Block(nn.Module):
         self.ffn_norm = RMSNorm(cfg.dim, cfg.norm_eps)
         self.ffn = FeedForward(cfg)
 
-    def forward(self, x, cos, sin):
-        x = x + self.attn(self.attn_norm(x), cos, sin)
+    def forward(self, x, cos, sin, cache=None):
+        x = x + self.attn(self.attn_norm(x), cos, sin, cache)
         return x + self.ffn(self.ffn_norm(x))
 
 
@@ -139,13 +150,16 @@ class Transformer(nn.Module):
         n = sum(p.numel() for p in self.parameters())
         return n - self.tok_emb.weight.numel() if non_embedding else n
 
-    def forward(self, idx: torch.Tensor, targets: torch.Tensor | None = None):
+    def forward(self, idx: torch.Tensor, targets: torch.Tensor | None = None,
+                cache: list[dict] | None = None, start_pos: int = 0):
         B, T = idx.shape
-        assert T <= self.cfg.max_seq_len, f"sequence {T} > max_seq_len {self.cfg.max_seq_len}"
+        assert start_pos + T <= self.cfg.max_seq_len, \
+            f"sequence {start_pos + T} > max_seq_len {self.cfg.max_seq_len}"
         x = self.tok_emb(idx)
-        cos, sin = self.rope_cos[:T].to(x.dtype), self.rope_sin[:T].to(x.dtype)
-        for layer in self.layers:
-            x = layer(x, cos, sin)
+        cos = self.rope_cos[start_pos:start_pos + T].to(x.dtype)
+        sin = self.rope_sin[start_pos:start_pos + T].to(x.dtype)
+        for i, layer in enumerate(self.layers):
+            x = layer(x, cos, sin, cache[i] if cache is not None else None)
         logits = self.lm_head(self.norm(x))
         loss = None
         if targets is not None:
@@ -163,12 +177,17 @@ class Transformer(nn.Module):
 
     @torch.no_grad()
     def generate(self, idx: torch.Tensor, max_new_tokens: int, temperature: float = 0.8,
-                 top_k: int | None = 50, stop_id: int | None = None) -> torch.Tensor:
-        """Sample one token at a time. (No KV cache: simple, fine for small
-        models; serving in Stage 6 adds one.)"""
-        for _ in range(max_new_tokens):
-            ctx = idx[:, -self.cfg.max_seq_len:]
-            logits = self(ctx)[0][:, -1, :].float()
+                 top_k: int | None = 50, stop_id: int | None = None,
+                 use_cache: bool = True) -> torch.Tensor:
+        """Sample one token at a time. With the KV cache, generation stops at
+        max_seq_len; without it, the oldest tokens are dropped instead."""
+        cache = [{} for _ in self.layers] if use_cache else None
+        if use_cache:
+            idx = idx[:, -self.cfg.max_seq_len:]
+            logits = self(idx, cache=cache)[0][:, -1, :].float()
+        for step in range(max_new_tokens):
+            if not use_cache:
+                logits = self(idx[:, -self.cfg.max_seq_len:])[0][:, -1, :].float()
             if temperature <= 0:
                 nxt = logits.argmax(-1, keepdim=True)
             else:
@@ -180,4 +199,8 @@ class Transformer(nn.Module):
             idx = torch.cat([idx, nxt], dim=1)
             if stop_id is not None and (nxt == stop_id).all():
                 break
+            if use_cache and step < max_new_tokens - 1:
+                if idx.size(1) >= self.cfg.max_seq_len:
+                    break
+                logits = self(nxt, cache=cache, start_pos=idx.size(1) - 1)[0][:, -1, :].float()
         return idx
