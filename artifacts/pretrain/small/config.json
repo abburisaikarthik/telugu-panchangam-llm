@@ -1,0 +1,45 @@
+{
+  "model": {
+    "vocab_size": 16384,
+    "dim": 512,
+    "n_layers": 12,
+    "n_heads": 8,
+    "n_kv_heads": 4,
+    "ffn_dim": 1408,
+    "max_seq_len": 1024,
+    "rope_theta": 10000.0,
+    "norm_eps": 1e-05,
+    "dropout": 0.0,
+    "tie_embeddings": true
+  },
+  "train": {
+    "preset": "small",
+    "mix": "",
+    "run": "",
+    "tokens": 0,
+    "batch_size": 8,
+    "accum": 4,
+    "seq_len": 0,
+    "lr": 0.0,
+    "min_lr_ratio": 0.1,
+    "warmup_frac": 0.02,
+    "weight_decay": 0.1,
+    "grad_clip": 1.0,
+    "eval_every": 500,
+    "eval_batches": 20,
+    "max_steps": 0,
+    "compile": false,
+    "seed": 1337
+  },
+  "params": 43790848,
+  "total_steps": 26728,
+  "mix": {
+    "te_sangraha": 0.1,
+    "te_sangraha_extra": 0.47,
+    "te_wiki": 0.12,
+    "en_simplewiki": 0.14,
+    "te_latn_sangraha": 0.07,
+    "te_romanized": 0.06,
+    "panchangam": 0.04
+  }
+}

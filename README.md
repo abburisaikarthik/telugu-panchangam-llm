@@ -7,7 +7,7 @@ A small Telugu language model, built from scratch, that answers Panchangam
 |---|---|
 | 1. [Panchangam engine](#stage-1-panchangam-engine) (the tool) | done |
 | 2. [Telugu corpus and tokenizer](#stage-2-telugu-corpus-and-tokenizer) | done |
-| 3. [Pretrain a small Llama-style model](#stage-3-pretraining) (10M → 50M → 125M) | 10M done |
+| 3. [Pretrain a small Llama-style model](#stage-3-pretraining) (10M → 50M → 125M) | 10M, 44M done |
 | 4. Tool-use training data generated from the engine | |
 | 5. Evaluation: tool-call accuracy, faithfulness, Telugu fluency | |
 | 6. Serve: API, chat UI, GGUF build for Ollama | |
@@ -197,29 +197,37 @@ tied to the embedding. Three sizes, same code:
 | Preset | Params | Shape | Context | Tokens (20 per param) | Time on RTX 4050 laptop |
 |---|---:|---|---:|---:|---|
 | tiny | 10.1M | dim 256, 8 layers, 8 heads (4 KV) | 512 | 202M | **46 min** (done) |
-| small | ~44M | dim 512, 12 layers | 1024 | ~0.9B | overnight (estimate) |
-| base | ~123M | dim 768, 16 layers | 1024 | ~2.5B | days; rent a GPU |
+| small | 43.8M | dim 512, 12 layers, 8 heads (4 KV) | 1024 | 876M | **9 h 45 min** (done) |
+| base | 122.7M | dim 768, 16 layers, 12 heads (4 KV) | 1024 | 2.45B | ~70 h (measured 10k tok/s); rent a GPU |
 
 ### Training data
 
-The Stage 2 clean text, encoded with the 16k tokenizer (316M training tokens).
-Each training sequence is drawn from one source with these probabilities:
+The Stage 2 clean text plus 4 more Sangraha files, encoded with the 16k
+tokenizer: 724M training tokens. Each training sequence is drawn from one
+source with fixed probabilities; the bigger model reads 4 times more tokens,
+so its mix leans on the largest source to avoid repeating small ones
+([data.py](telugu_llm/pretrain/data.py)):
 
-| Source | Train tokens | Share of training |
-|---|---:|---:|
-| Telugu web text (Sangraha) | 87M | 46% |
-| Telugu Wikipedia | 45M | 22% |
-| Simple English Wikipedia | 72M | 15% |
-| Romanized Telugu (Sangraha synthetic) | 90M | 6% |
-| Telugu romanized by `romanize.py` | 14M | 6% |
-| Panchangam text from the engine | 9M | 5% |
+| Source | Train tokens | tiny mix | small mix |
+|---|---:|---:|---:|
+| Telugu web text (Sangraha file 0) | 87M | 46% | 10% |
+| Telugu web text (Sangraha files 1-4) | 337M | | 47% |
+| Telugu Wikipedia | 45M | 22% | 12% |
+| Simple English Wikipedia | 72M | 15% | 14% |
+| Romanized Telugu (Sangraha synthetic) | 90M | 6% | 7% |
+| Telugu romanized by `romanize.py` | 66M | 6% | 6% |
+| Panchangam text from the engine | 27M | 5% | 4% |
+
+(The tiny run used the earlier, smaller romanized and Panchangam files:
+14M and 9M tokens.)
 
 ### How a step works
 
-Random 512-token windows from the mix, 32 per step (16k tokens), bfloat16
+Random windows from the mix (tiny: 32 × 512 tokens per step; small:
+4 micro-batches of 8 × 1024 = 32k tokens per step), bfloat16
 mixed precision, AdamW (β 0.9/0.95, weight decay 0.1 on matrices only),
-gradient clipping at 1.0, learning rate warmed up over 2% of steps to 2e-3,
-then cosine decay to 10%. Every 500 steps: validation loss per source on
+gradient clipping at 1.0, learning rate warmed up over 2% of steps to its
+peak (tiny 2e-3, small 1e-3), then cosine decay to 10%. Every 500 steps: validation loss per source on
 held-out text, sample continuations, checkpoint.
 
 ### Result: tiny (10M)
@@ -255,6 +263,42 @@ not follow instructions or answer questions yet (Stage 4).
 The training log and settings are in [artifacts/pretrain/tiny/](artifacts/pretrain/tiny/).
 Weights (`checkpoints/`, 38 MB) are not in Git.
 
+### Result: small (44M)
+
+4.3 times the parameters and 4.3 times the tokens. Validation loss on the
+same held-out text (differences under ~0.05 are noise from sampling the
+validation windows):
+
+| Source | tiny (10M) | small (44M) | Perplexity, tiny → small |
+|---|---:|---:|---:|
+| Telugu web text | 4.13 | **3.44** | 62 → 31 |
+| Telugu Wikipedia | 3.22 | **2.86** | 25 → 17 |
+| English | 3.16 | **2.61** | 24 → 14 |
+| Tenglish (Sangraha) | 3.30 | **2.74** | 27 → 15 |
+| Tenglish (romanized) | 3.85 | **3.18** | 47 → 24 |
+| Panchangam text | 0.33 | **0.22** | 1.4 → 1.2 |
+
+Perplexity is e^loss: roughly how many tokens the model is choosing between
+at each step. For Telugu web text it halved. The curve was flattening by the
+end (mix loss 3.27 at step 13,500, 3.14 at 20,000, 3.06 at the end), as
+expected with a learning rate that decays towards the end.
+
+Samples from the final model (temperature 0.8):
+
+* **హైదరాబాద్ నగరం** నడిబొడ్డున విలేకరి టి.వి. చౌదరి ఇంటిని కొనుగోలు చేశారు. ఈ సందర్భంగా ఆయన విలేకరులతో మాట్లాడుతూ తమ వ్యాపారంలో ఏమైందో తెలుసుకునేందుకు తాను ప్రయత్నిస్తానని చెప్పారు…
+* **ఈ రోజు పంచాంగం** ప్రకారం ఈ రాశుల వారికి శుభ ఫలితాలొస్తాయని జ్యోతిష్య నిపుణులు చెబుతున్నారు. మకర రాశి : ఈరోజు ధనలాభం ఉంటుంది…
+* **repu rahukalam**ga untundani, anduvalla manam aahaarangaa undaalani korukunte, aahaaram manchidi…
+* **The capital of India**. It would become the district capital city of Uttar Pradesh. On 1 January 2018, it was banned…
+
+Whole paragraphs now hold together: a news report keeps its subject, and a
+"today's panchangam" prompt turns into the daily horoscope column that Telugu
+news sites publish. The facts are still invented, which is exactly why the
+model will call the engine for real timings instead of generating them.
+
+Training ran from 21:55 to 07:41 on the laptop, with one restart from a
+checkpoint at step 2,000. Log and settings:
+[artifacts/pretrain/small/](artifacts/pretrain/small/). Weights: 167 MB, not in Git.
+
 ### Reproduce
 
 ```powershell
@@ -262,11 +306,13 @@ pip install torch --index-url https://download.pytorch.org/whl/cu128
 pip install -e ".[dev,data,train]"
 python -m telugu_llm.pretrain.prepare               # ~16 min -> data/pretrain/*.bin
 python -m telugu_llm.pretrain.train --preset tiny   # ~46 min on an RTX 4050 laptop
+python -m telugu_llm.pretrain.train --preset small --batch-size 8 --accum 4   # ~10 h
 python -m telugu_llm.pretrain.sample "ఈరోజు తిథి" -n 3
 ```
 
 `--resume` continues from `checkpoints/<run>/last.pt`; `--max-steps 100`
-is a quick smoke test.
+is a quick smoke test. For a long run, start it from your own terminal
+window: the trainer keeps Windows from idle-sleeping while it runs.
 
 ## Project layout
 
