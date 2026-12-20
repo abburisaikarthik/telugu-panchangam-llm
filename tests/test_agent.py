@@ -21,7 +21,14 @@ TIME_RE = re.compile(r"\d\d:\d\d [AP]M(?: \(\d\d \w{3}\))?")
 
 @pytest.mark.parametrize("word, expected", [("today", "2026-12-20"), ("tomorrow", "2026-12-21"),
                                             ("day_after_tomorrow", "2026-12-22"),
-                                            ("yesterday", "2026-12-19"), ("2027-01-14", "2027-01-14")])
+                                            ("yesterday", "2026-12-19"), ("2027-01-14", "2027-01-14"),
+                                            # round 2 (TODAY is a Sunday)
+                                            ("+3", "2026-12-23"), ("-7", "2026-12-13"),
+                                            ("next_sunday", "2026-12-27"), ("this_sunday", "2026-12-20"),
+                                            ("last_sunday", "2026-12-13"), ("this_saturday", "2026-12-26"),
+                                            ("next_friday", "2026-12-25"), ("last_friday", "2026-12-18"),
+                                            ("12-25", "2026-12-25"), ("01-01", "2027-01-01"),
+                                            ("12-01", "2026-12-01"), ("11-10", "2027-11-10")])
 def test_tool_resolves_dates(word, expected):
     r = tool.run({"date": word, "city": "hyderabad", "fields": ["rahu_kalam"]}, TODAY)
     assert r["date"] == expected
@@ -153,3 +160,40 @@ def test_unknown_city_questions_name_the_city(split):
         # the Telugu name, the English name, or (for romanized questions) a Latin spelling
         q = m["user"].lower()
         assert any(name.lower() in q for name in UNKNOWN_CITIES[city]) or ex["lang"] == "tl", m["user"]
+
+
+def test_month_day_picks_the_nearby_year():
+    assert tool.resolve_date("12-31", date(2027, 1, 5)) == date(2026, 12, 31)   # last week
+    assert tool.resolve_date("12-01", date(2027, 1, 5)) == date(2027, 12, 1)    # not 13 months ago
+    assert tool.run({"date": "02-30", "city": "hyderabad", "fields": ["tithi"]}, TODAY)["error"] == "bad_date"
+
+
+def test_round2_examples(examples):
+    kinds = {ex["kind"] for ex in examples}
+    assert {"decline", "chat", "unknown_city"} <= kinds
+    for ex in examples:
+        m = {x["role"]: x["content"] for x in ex["messages"]}
+        if ex["kind"] == "decline":
+            assert "tool_call" not in m
+            assert any(w in m["assistant"].lower() for w in ("sorry", "క్షమించండి"))
+        if "tool_call" in m:
+            d = json.loads(m["tool_call"])["date"]
+            res = json.loads(m["tool_result"])
+            if "error" not in res:     # the result is for the date the call names
+                assert tool.resolve_date(d, date.fromisoformat(ex["today"])).isoformat() == res["date"]
+
+
+def test_stage5_test_cities_and_holidays_are_not_taught():
+    from telugu_llm.agent.dataset import NAMED_DATES, UNKNOWN_CITIES
+    assert not {"ongole", "nalgonda", "new york", "sydney"} & set(UNKNOWN_CITIES)
+    assert not {"12-25", "01-01"} & set(NAMED_DATES)
+
+
+def test_every_month_day_resolves_on_every_day():
+    from datetime import timedelta
+    for t in (date(2024, 3, 15) + timedelta(days=k) for k in range(0, 730, 7)):
+        for k in range(365):
+            md = date(2001, 1, 1) + timedelta(days=k)
+            d = tool.resolve_date(f"{md.month:02d}-{md.day:02d}", t)
+            assert (d.month, d.day) == (md.month, md.day)
+            assert -30 <= (d - t).days <= 335

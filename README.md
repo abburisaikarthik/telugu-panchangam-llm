@@ -333,7 +333,9 @@ assistant    repu (21 Dec 2026, Monday) Visakhapatnam lo rahukalam 07:52 AM - 09
 
 * `date` is `today`, `tomorrow`, `day_after_tomorrow`, `yesterday` or
   `YYYY-MM-DD`. The tool, not the model, turns "tomorrow" into a date:
-  date arithmetic is exactly what a 44M model gets wrong.
+  date arithmetic is exactly what a 44M model gets wrong. (Stage 5, round 2
+  added `next_sunday`, `this_saturday`, `last_friday`, `+3`, `-7` and
+  `12-25`, a month and day whose year the tool picks.)
 * `city` is one of 15 cities; anything else returns `{"error":"unknown_city"}`.
 * `fields`: any of 26 items (rahu_kalam, tithi, nakshatra, sunrise,
   good_times, summary, …). Only those come back, so a result is 20–370
@@ -451,12 +453,13 @@ from the templates get a confident wrong tool call. More varied questions
 ### Try it
 
 ```powershell
-python -m telugu_llm.agent.dataset        # ~2 min -> data/sft/{train,val}.jsonl
-python -m telugu_llm.agent.finetune       # ~17 min -> checkpoints/sft-small/best.pt
-python -m telugu_llm.agent.evaluate       # ~17 min -> artifacts/agent/eval.md
 python -m telugu_llm.agent.chat "repu rahukalam eppudu?" --show-tool
 python -m telugu_llm.agent.chat           # interactive
 ```
+
+The chat uses the improved model from [Stage 5, round 2](#round-2-fixing-what-the-evaluation-found);
+its training commands are there. The Stage 4 numbers above come from the
+first version of the generator and fine-tuning (commit `41894b6`).
 
 Generation uses a KV cache (added to the model in this stage): each new
 token attends to stored keys and values instead of re-running the whole
@@ -590,13 +593,96 @@ small spends its time on per-step overhead (launching many tiny GPU
 operations for every token), not on arithmetic. For serving (Stage 6) that
 means no GPU is needed. An answer takes 0.7 s, including the engine call.
 
+### Round 2: fixing what the evaluation found
+
+Three changes, then the same evaluation again:
+
+1. **Dates go to the tool.** Instead of teaching the model arithmetic, the
+   tool learned more date forms: `next_sunday`, `this_saturday`,
+   `last_friday`, `+3`, `-7`, and `12-25` (a month and day; the tool picks the
+   year, from 30 days ago to 11 months ahead, so "1 January" asked in
+   December means next year). The model only has to recognise "వచ్చే
+   ఆదివారం", "3 rojula tarvata" or "Independence Day" and write the token.
+2. **Saying no.** About 5% of conversations are questions the tool cannot
+   answer (festivals, horoscopes, "rahu kalam for the whole week"), answered
+   with "Sorry, I can only give the Panchangam for one day…". Unknown cities
+   grew from 6 to 30, and off-topic requests from 5 to about 12 per language.
+   The Stage 5 test's own questions, cities (Ongole, Nalgonda, New York,
+   Sydney) and holidays (Christmas, New Year) are kept out of training; 13
+   generated questions that happened to match a test question exactly were
+   dropped.
+3. **Keep practising language.** Every fine-tuning step also trains on
+   4 × 1,024 tokens of ordinary pretraining text ("replay"), at a lower
+   learning rate (1e-4) for 1 epoch instead of 2. 14 minutes on the laptop.
+
+| | Round 1 | **Round 2** |
+|---|---:|---:|
+| Hand-written: correct answer | 79% | **82%** |
+| Hand-written: right tool call | 76% | **82%** |
+| Dates to work out (10) | 0% | **80%** |
+| Declines what it cannot answer (16) | 19% | **44%** |
+| No tool for chit-chat (10) | 60% | 50% |
+| Typos (12) | 75% | 58% |
+| Question inside a longer sentence (10) | 80% | 60% |
+| Validation, seen / unseen phrasings | 99% / 95% | 100% / 97% * |
+| **Loss on Telugu web text** (pretrained: 3.50) | 6.44 | **3.55** |
+| Loss on English (pretrained: 2.64) | 5.63 | **2.71** |
+| Loss on Tenglish (pretrained: 2.73) | 5.92 | **2.77** |
+
+\* Counting dates like "14 January" by the new rule. The Stage 4 validation
+set expected this year's date; round 2 asks the tool, which picks next year's
+when the date is more than 30 days past. The raw scores are 96% / 94%; all 11
+differences are that, with the month, day, city and item right.
+
+What changed:
+
+* **Forgetting is gone.** Loss on ordinary text is within 0.07 of the
+  pretrained model's, against roughly double after round 1, and accuracy
+  did not suffer for it: replay is close to free here.
+* **Dates work**: "next sunday", "3 రోజుల తర్వాత", "జనవరి 1", "last friday" and
+  "వచ్చే వారం ఇదే రోజు" are now right. The two misses are Christmas and
+  "New Year's Day": the model was never told their dates, which is the point
+  of keeping them out.
+* **Declining more than doubled**, but is still under half. It now refuses
+  horoscopes, "amavasya eppudu?" (by analogy with pournami) and "next
+  Ekadashi", but "ugadi eppudu?" still gets today's tithi and "Is today a
+  good day to buy gold?" gets good times. Unknown cities from training
+  (Mumbai, Delhi) are refused properly. Unseen ones are hit and miss: New
+  York became Chicago (refused, for the wrong reason), Sydney was refused
+  in the name of Adilabad, and Ongole and Nalgonda became Hyderabad and
+  Khammam.
+* **New mistakes came with the new skills.** 16 hand-written questions got
+  better and 9 got worse. The worse ones mostly misread numbers and phrases
+  as the new dates: "10 gantalaki" (at 10 o'clock) became the date 03-10,
+  "పుట్టినరోజు ఈరోజు" (birthday today) became Children's Day, and "next
+  month" became next Tuesday. Each
+  category has only 10–12 questions, so a change of one or two questions
+  moves it by 10–20 points.
+
+Teaching a small model one thing nudges everything near it. The next round
+would add counter-examples: times of day next to dates, "thanks" next to
+greetings, and typos of the items. Then check the whole test set again.
+
+Training detail worth knowing: the first round-2 runs slowed from 30k to 3k
+tokens/s after a few hundred steps. A batch of the 16 longest conversations
+(9,000 tokens, with a 16k vocabulary) needed 5.5 GB, and on a 6 GB laptop
+GPU Windows quietly moves the overflow into system memory. Splitting each
+batch into passes of at most 4,096 tokens (same gradient) brought the peak
+to 3.0 GB and the speed back.
+
 ### Run it
 
 ```powershell
 python -m telugu_llm.agent.finetune --no-tool --out checkpoints/notool-small               # 9 min
 python -m telugu_llm.agent.finetune --base checkpoints/tiny/best.pt --out checkpoints/sft-tiny --lr 5e-4   # 7 min
 python -m telugu_llm.eval.run       # ~20 min -> artifacts/eval/report.md
+# round 2
+python -m telugu_llm.agent.dataset  # -> data/sft2
+python -m telugu_llm.agent.finetune --data data/sft2 --replay 1 --lr 1e-4 --epochs 1 --out checkpoints/sft2-small   # 14 min
+python -m telugu_llm.eval.run --models "round 2"
 ```
+
+`python -m telugu_llm.agent.chat` now uses the round-2 model.
 
 ## Project layout
 

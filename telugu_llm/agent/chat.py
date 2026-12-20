@@ -46,7 +46,7 @@ class Turn:
 
 
 class Agent:
-    def __init__(self, ckpt: str = "checkpoints/sft-small/best.pt", device: str | None = None) -> None:
+    def __init__(self, ckpt: str = "checkpoints/sft2-small/best.pt", device: str | None = None) -> None:
         self.device = device or ("cuda" if torch.cuda.is_available() else "cpu")
         ck = torch.load(ckpt, map_location=self.device)
         self.model = Transformer(ModelConfig(**ck["model_config"])).to(self.device).eval()
@@ -96,7 +96,7 @@ class Agent:
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("question", nargs="?")
-    ap.add_argument("--ckpt", default="checkpoints/sft-small/best.pt")
+    ap.add_argument("--ckpt", default="checkpoints/sft2-small/best.pt")
     ap.add_argument("--today", help="pretend today is YYYY-MM-DD")
     ap.add_argument("--show-tool", action="store_true", help="print the tool call and result")
     a = ap.parse_args(argv)

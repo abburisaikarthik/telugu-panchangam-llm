@@ -64,7 +64,7 @@ def score(ex: dict, turn) -> dict:
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--ckpt", default="checkpoints/sft-small/best.pt")
+    ap.add_argument("--ckpt", default="checkpoints/sft2-small/best.pt")
     ap.add_argument("--data", default="data/sft/val.jsonl")
     ap.add_argument("--limit", type=int, default=0)
     a = ap.parse_args(argv)

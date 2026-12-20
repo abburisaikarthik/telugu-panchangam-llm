@@ -14,6 +14,13 @@ written from that result in the question's language:
 Answers are written by code from the tool result, so every time in them is
 correct by construction: the model learns to copy, not to invent.
 
+Round 2 (after the Stage 5 evaluation) added: dates the tool resolves
+("next Sunday" -> next_sunday, "in 3 days" -> +3, "25 December" -> 12-25),
+questions the tool cannot answer (festivals, horoscopes, date ranges:
+answered with a polite "I can't"), many more unknown cities and off-topic
+requests. Questions identical to the Stage 5 hand-written test set, and the
+test's cities and holidays, are kept out.
+
 Validation has two parts:
   * "seen" phrasings with new dates and cities;
   * "unseen" phrasings: 1 in 5 question templates is never used for
@@ -34,7 +41,7 @@ from telugu_llm.data.romanize import Romanizer
 from .chat_format import dumps, system_prompt
 from .tool import run
 
-OUT_DIR = Path("data/sft")
+OUT_DIR = Path("data/sft2")
 
 # ---------------------------------------------------------------- vocabulary
 
@@ -121,10 +128,90 @@ CITIES = {  # key: names te / en / tl
     "chennai": (["చెన్నై", "మద్రాసు"], ["Chennai", "Madras"], ["chennai", "madras"]),
     "bengaluru": (["బెంగళూరు"], ["Bengaluru", "Bangalore"], ["bangalore", "bengaluru"]),
 }
-UNKNOWN_CITIES = {"mumbai": ("ముంబై", "Mumbai", "mumbai"), "delhi": ("ఢిల్లీ", "Delhi", "delhi"),
-                  "pune": ("పుణె", "Pune", "pune"), "kolkata": ("కోల్‌కతా", "Kolkata", "kolkata"),
-                  "nizamabad": ("నిజామాబాద్", "Nizamabad", "nizamabad"),
-                  "london": ("లండన్", "London", "london")}
+UNKNOWN_CITIES = {  # key: names te / en / tl. The Stage 5 test cities (Ongole,
+    # Nalgonda, New York, Sydney) are deliberately not here.
+    "mumbai": ("ముంబై", "Mumbai", "mumbai"), "delhi": ("ఢిల్లీ", "Delhi", "delhi"),
+    "pune": ("పుణె", "Pune", "pune"), "kolkata": ("కోల్‌కతా", "Kolkata", "kolkata"),
+    "nizamabad": ("నిజామాబాద్", "Nizamabad", "nizamabad"), "london": ("లండన్", "London", "london"),
+    "ahmedabad": ("అహ్మదాబాద్", "Ahmedabad", "ahmedabad"), "jaipur": ("జైపూర్", "Jaipur", "jaipur"),
+    "kadapa": ("కడప", "Kadapa", "kadapa"), "srikakulam": ("శ్రీకాకుళం", "Srikakulam", "srikakulam"),
+    "vizianagaram": ("విజయనగరం", "Vizianagaram", "vizianagaram"), "eluru": ("ఏలూరు", "Eluru", "eluru"),
+    "machilipatnam": ("మచిలీపట్నం", "Machilipatnam", "machilipatnam"),
+    "adilabad": ("ఆదిలాబాద్", "Adilabad", "adilabad"),
+    "mahbubnagar": ("మహబూబ్‌నగర్", "Mahbubnagar", "mahabubnagar"),
+    "siddipet": ("సిద్దిపేట", "Siddipet", "siddipet"), "medak": ("మెదక్", "Medak", "medak"),
+    "suryapet": ("సూర్యాపేట", "Suryapet", "suryapet"), "mysuru": ("మైసూరు", "Mysuru", "mysore"),
+    "madurai": ("మదురై", "Madurai", "madurai"), "coimbatore": ("కోయంబత్తూరు", "Coimbatore", "coimbatore"),
+    "dubai": ("దుబాయ్", "Dubai", "dubai"), "singapore": ("సింగపూర్", "Singapore", "singapore"),
+    "chicago": ("చికాగో", "Chicago", "chicago"), "dallas": ("డల్లాస్", "Dallas", "dallas"),
+    "toronto": ("టొరంటో", "Toronto", "toronto"), "bhopal": ("భోపాల్", "Bhopal", "bhopal"),
+    "nagpur": ("నాగపూర్", "Nagpur", "nagpur"), "puri": ("పూరి", "Puri", "puri"),
+    "bhadrachalam": ("భద్రాచలం", "Bhadrachalam", "bhadrachalam"),
+}
+
+# ---- round 2: dates the tool resolves (see tool.resolve_date)
+WEEKDAY_NAMES = {  # tool name: te / en / tl
+    "sunday": (["ఆదివారం"], ["Sunday"], ["aadivaaram", "adivaram", "sunday"]),
+    "monday": (["సోమవారం"], ["Monday"], ["somavaaram", "somavaram", "monday"]),
+    "tuesday": (["మంగళవారం"], ["Tuesday"], ["mangalavaaram", "mangalavaram", "tuesday"]),
+    "wednesday": (["బుధవారం"], ["Wednesday"], ["budhavaaram", "budhavaram", "wednesday"]),
+    "thursday": (["గురువారం"], ["Thursday"], ["guruvaaram", "guruvaram", "thursday"]),
+    "friday": (["శుక్రవారం"], ["Friday"], ["shukravaaram", "sukravaram", "friday"]),
+    "saturday": (["శనివారం"], ["Saturday"], ["shanivaaram", "sanivaram", "saturday"]),
+}
+WEEKDAY_FORMS = {  # next_ / this_ / last_: te / en / tl, {d} = the weekday
+    "next": (["వచ్చే {d}", "రాబోయే {d}"], ["next {d}", "coming {d}", "this coming {d}"],
+             ["vacche {d}", "next {d}", "ravaboye {d}"]),
+    "this": (["ఈ {d}", "ఈ వారం {d}"], ["this {d}", "on {d}"], ["ee {d}", "this {d}"]),
+    "last": (["పోయిన {d}", "గత {d}"], ["last {d}", "previous {d}"], ["poyina {d}", "last {d}", "gatha {d}"]),
+}
+OFFSET_FORMS = {  # sign: te / en / tl, {n} = days
+    +1: (["{n} రోజుల తర్వాత", "ఇంకో {n} రోజులకు"], ["in {n} days", "{n} days from now", "{n} days later"],
+         ["{n} rojula tarvata", "inko {n} rojullo", "{n} days tarvata"]),
+    -1: (["{n} రోజుల క్రితం", "{n} రోజుల ముందు"], ["{n} days ago"], ["{n} rojula kritham", "{n} days mundu"]),
+}
+WEEK_FORMS = {  # +7 / -7 (the Stage 5 test phrase "వచ్చే వారం ఇదే రోజు" is not used)
+    "+7": (["సరిగ్గా వారం తర్వాత", "వచ్చే వారం ఈ రోజు"], ["a week from today", "same day next week"],
+           ["vaaram tarvata", "next week ee roju"]),
+    "-7": (["పోయిన వారం ఈ రోజు", "వారం క్రితం"], ["a week ago", "same day last week"],
+           ["poyina vaaram ee roju", "vaaram kritham"]),
+}
+NAMED_DATES = {  # fixed-date days: tool month-day: te / en / tl
+    # (Christmas and New Year are in the Stage 5 test and are not taught)
+    "08-15": (["స్వాతంత్ర్య దినోత్సవం", "ఆగస్టు 15"], ["Independence Day"], ["independence day", "august 15"]),
+    "01-26": (["గణతంత్ర దినోత్సవం"], ["Republic Day"], ["republic day"]),
+    "10-02": (["గాంధీ జయంతి"], ["Gandhi Jayanti"], ["gandhi jayanthi", "gandhi jayanti"]),
+    "11-14": (["బాలల దినోత్సవం"], ["Children's Day"], ["childrens day"]),
+}
+
+# ---- round 2: questions the tool cannot answer, answered without it
+DECLINE = {
+    "te": (["దసరా ఎప్పుడు?", "సంక్రాంతి ఏ తేదీన వస్తుంది?", "వచ్చే పౌర్ణమి ఎప్పుడు?", "ఈ వారం రాశి ఫలాలు చెప్పండి",
+            "నా జాతకం ఎలా ఉంది?", "గృహప్రవేశానికి మంచి రోజు ఏది?", "ఈ నెల మొత్తం రాహుకాలాలు చెప్పండి",
+            "నా పేరుకు ఏ నక్షత్రం సరిపోతుంది?", "శ్రీరామనవమి ఎప్పుడు?", "వినాయక చవితి ఏ రోజు?",
+            "ఈ సంవత్సరం పెళ్లి ముహూర్తాలు ఏవి?", "మేష రాశి వారికి ఈరోజు ఎలా ఉంది?",
+            "కారు కొనడానికి ఈ వారంలో మంచి రోజు ఏది?", "శివరాత్రి ఎప్పుడు వస్తుంది?", "గ్రహణం ఎప్పుడు?",
+            "నవరాత్రులు ఎప్పుడు మొదలవుతాయి?", "ఈ వారం అంతా వర్జ్యం సమయాలు ఇవ్వండి", "నాకు శని దోషం ఉందా?"],
+           "క్షమించండి, దీనికి నేను సమాధానం చెప్పలేను. నేను ఒక రోజుకి పంచాంగం మాత్రమే చెప్పగలను: "
+           "తిథి, నక్షత్రం, రాహుకాలం, మంచి సమయాలు వంటివి."),
+    "en": (["When is Dasara this year?", "When is the next full moon?", "What does my horoscope say?",
+            "Which is the best day this week to start a business?", "List all Rahu Kalam timings for next week",
+            "When is Sankranti?", "Give me the wedding muhurthams for this year", "What is my rashi?",
+            "Is this a lucky day for me?", "When is Vinayaka Chavithi?", "When is the next solar eclipse?",
+            "Which day this month is good for griha pravesham?", "When is Maha Shivaratri?",
+            "What will happen to me today according to astrology?", "When does Navaratri start?",
+            "Which nakshatra am I born in?", "Give me varjyam for the whole week"],
+           "Sorry, I can't answer that. I can only give the Panchangam for one day: "
+           "tithi, nakshatra, Rahu Kalam, good times and so on."),
+    "tl": (["dasara eppudu?", "next pournami eppudu?", "naa jathakam ela undi?", "ee vaaram rashi phalalu cheppu",
+            "gruhapravesham ki manchi roju edi?", "ee nela antha rahukalam timings ivvu", "sankranti e date?",
+            "srirama navami eppudu?", "vinayaka chavithi e roju?", "ee year pelli muhurthalu enti?",
+            "mesha rashi ki ee roju ela undi?", "car konadaniki ee week lo manchi roju edi?",
+            "shivaratri eppudu vastundi?", "grahanam eppudu?", "navaratri eppudu start?",
+            "naaku shani dosham unda?", "ee week antha varjyam timings cheppu"],
+           "sorry andi, idi nenu cheppalenu. nenu oka roju panchangam matrame cheppagalanu: "
+           "tithi, nakshatram, rahukalam, manchi samayalu lantivi."),
+}
 
 # ---------------------------------------------------------------- templates
 # {w} when (with "on"/"న"), {b} bare date, {c} city phrase, {i}/{j} item names.
@@ -213,7 +300,9 @@ CHAT = {  # no tool needed: (questions, answer)
         (["నువ్వు ఎవరు?", "మీరు ఏమి చేయగలరు?", "నువ్వు ఏం చేస్తావు?"],
          "నేను తెలుగు పంచాంగం సహాయకుడిని. ఏ తేదీకైనా, మీ నగరానికి తిథి, నక్షత్రం, రాహుకాలం, మంచి సమయాలు చెప్పగలను."),
         (["భారత ప్రధాని ఎవరు?", "ఈరోజు వాతావరణం ఎలా ఉంది?", "ఒక కథ చెప్పు", "క్రికెట్ స్కోర్ ఎంత?",
-          "బంగారం ధర ఎంత?"], "క్షమించండి, నేను పంచాంగం ప్రశ్నలకు మాత్రమే సమాధానం ఇవ్వగలను."),
+          "బంగారం ధర ఎంత?", "బిర్యానీ ఎలా చేయాలి?", "తెలంగాణ ముఖ్యమంత్రి ఎవరు?", "ఒక సినిమా సూచించండి",
+          "ఈ వాక్యాన్ని ఇంగ్లీష్‌లోకి అనువదించు", "హైదరాబాద్ చరిత్ర చెప్పు", "2 + 2 ఎంత?"],
+         "క్షమించండి, నేను పంచాంగం ప్రశ్నలకు మాత్రమే సమాధానం ఇవ్వగలను."),
     ],
     "en": [
         (["Hello", "Hi", "Namaste", "Good morning"],
@@ -223,7 +312,10 @@ CHAT = {  # no tool needed: (questions, answer)
          "I am a Telugu Panchangam assistant. For any date and city I can tell you the tithi, "
          "nakshatra, Rahu Kalam and good times."),
         (["Who is the Prime Minister of India?", "What is the weather today?", "Tell me a joke",
-          "What is the cricket score?", "What is the gold price today?"],
+          "What is the cricket score?", "What is the gold price today?", "Recommend a good movie",
+          "How do I make biryani?", "Translate this sentence into Telugu", "What is 12 times 8?",
+          "Who is the Chief Minister of Telangana?", "Tell me about the history of Hyderabad",
+          "Write an email to my boss"],
          "Sorry, I can only answer Panchangam questions."),
     ],
     "tl": [
@@ -234,7 +326,9 @@ CHAT = {  # no tool needed: (questions, answer)
          "nenu Telugu panchangam assistant ni. e date kaina, mee city ki tithi, nakshatram, rahukalam, "
          "manchi samayalu cheppagalanu."),
         (["india PM evaru?", "ee roju weather ela undi?", "oka katha cheppu", "cricket score entha?",
-          "bangaram dhara entha?"], "sorry andi, nenu panchangam prashnalaki matrame samadhanam ivvagalanu."),
+          "bangaram dhara entha?", "biryani ela cheyali?", "telangana CM evaru?", "manchi movie cheppu",
+          "idi english lo translate cheyi", "hyderabad history cheppu", "2+2 entha?", "naa resume chudu"],
+         "sorry andi, nenu panchangam prashnalaki matrame samadhanam ivvagalanu."),
     ],
 }
 
@@ -260,24 +354,25 @@ def explicit_date(rng: random.Random, today: date, lang: str) -> tuple[str, str,
     with_year = rng.random() < 0.3
     if with_year:
         d = date(rng.randint(2015, 2040), rng.randint(1, 12), rng.randint(1, 28))
-    else:
-        d = date(today.year, 1, 1) + timedelta(days=rng.randrange(365))
+    else:   # no year: the tool picks it (round 2), so the call is month-day
+        d = date(2001, 1, 1) + timedelta(days=rng.randrange(365))
     m_en, m_te = MONTHS_EN[d.month - 1], MONTHS_TE[d.month - 1]
+    value = d.isoformat() if with_year else f"{d.month:02d}-{d.day:02d}"
     if lang == "te":
         forms = ([f"{d.day} {m_te} {d.year}", f"{d.day}-{d.month}-{d.year}", f"{d.day}/{d.month}/{d.year}"]
                  if with_year else [f"{d.day} {m_te}", f"{m_te} {d.day}"])
         b = rng.choice(forms)
-        return d.isoformat(), b + (" న" if b[-1].isdigit() else "న"), b
+        return value, b + (" న" if b[-1].isdigit() else "న"), b
     if lang == "en":
         forms = ([f"{d.day} {m_en} {d.year}", f"{m_en} {d.day}, {d.year}", f"{d.day}/{d.month}/{d.year}"]
                  if with_year else [f"{d.day} {m_en}", f"{m_en} {d.day}", f"{ordinal(d.day)} {m_en}",
                                     f"{m_en[:3]} {d.day}"])
         b = rng.choice(forms)
-        return d.isoformat(), "on " + b, b
+        return value, "on " + b, b
     forms = ([f"{d.day} {m_en.lower()} {d.year}", f"{d.day}/{d.month}/{d.year}"]
              if with_year else [f"{d.day} {m_en.lower()}", f"{m_en.lower()} {d.day}", f"{m_en[:3].lower()} {d.day}"])
     b = rng.choice(forms)
-    return d.isoformat(), b + rng.choice([" na", " roju", ""]), b
+    return value, b + rng.choice([" na", " roju", ""]), b
 
 
 class Answers:
@@ -409,10 +504,28 @@ def unknown_city_answer(lang: str, names: tuple[str, str, str]) -> str:
 
 KIND_WEIGHTS = [("time", 40), ("clock", 6), ("name", 18), ("vara", 4), ("summary", 9),
                 ("good_times", 4), ("bad_times", 4), ("multi_time", 4), ("multi_name", 3),
-                ("unknown_city", 3), ("chat", 5)]
+                ("unknown_city", 5), ("chat", 6), ("decline", 5)]
 LANG_WEIGHTS = [("te", 40), ("tl", 35), ("en", 25)]
-WHEN_WEIGHTS = [("today", 33), ("tomorrow", 24), ("day_after_tomorrow", 7), ("yesterday", 6),
-                ("explicit", 25), ("omitted", 5)]
+WHEN_WEIGHTS = [("today", 28), ("tomorrow", 20), ("day_after_tomorrow", 6), ("yesterday", 5),
+                ("explicit", 20), ("omitted", 5), ("weekday", 9), ("offset", 5), ("week", 1),
+                ("named", 2)]
+
+
+def relative_date(rng: random.Random, w_kind: str, lang: str) -> tuple[str, str]:
+    """Round 2 dates: (tool-call value, phrase)."""
+    k = LANG_IDX[lang]
+    if w_kind == "weekday":
+        rel, day = rng.choice(sorted(WEEKDAY_FORMS)), rng.choice(sorted(WEEKDAY_NAMES))
+        form = rng.choice(WEEKDAY_FORMS[rel][k])
+        return f"{rel}_{day}", form.format(d=rng.choice(WEEKDAY_NAMES[day][k]))
+    if w_kind == "offset":
+        n, sign = rng.randint(3, 10), rng.choice([1, 1, -1])
+        return f"{'+' if sign > 0 else '-'}{n}", rng.choice(OFFSET_FORMS[sign][k]).format(n=n)
+    if w_kind == "week":
+        v = rng.choice(sorted(WEEK_FORMS))
+        return v, rng.choice(WEEK_FORMS[v][k])
+    md = rng.choice(sorted(NAMED_DATES))
+    return md, rng.choice(NAMED_DATES[md][k])
 
 
 def wpick(rng, pairs):
@@ -431,13 +544,13 @@ def make_example(rng: random.Random, split: str, romanize: Romanizer) -> dict:
     k = LANG_IDX[lang]
     kind = wpick(rng, KIND_WEIGHTS)
     # Only kinds with 5+ templates have a held-out one; chit-chat has none.
-    while split == "unseen" and kind in ("multi_time", "multi_name", "chat"):
+    while split == "unseen" and kind in ("multi_time", "multi_name", "chat", "decline"):
         kind = wpick(rng, KIND_WEIGHTS)
     today = date(2018, 1, 1) + timedelta(days=rng.randrange(365 * 18))
     msgs = [{"role": "system", "content": system_prompt(today)}]
 
-    if kind == "chat":
-        qs, a = rng.choice(CHAT[lang])
+    if kind in ("chat", "decline"):
+        qs, a = rng.choice(CHAT[lang]) if kind == "chat" else DECLINE[lang]
         msgs += [{"role": "user", "content": rng.choice(qs)}, {"role": "assistant", "content": a}]
         return {"lang": lang, "kind": kind, "split": split, "today": today.isoformat(), "messages": msgs}
 
@@ -447,10 +560,17 @@ def make_example(rng: random.Random, split: str, romanize: Romanizer) -> dict:
 
     # when
     w_kind = wpick(rng, WHEN_WEIGHTS)
-    if kind == "vara" and w_kind in ("omitted", "today") and rng.random() < 0.7:
+    if kind == "vara" and w_kind in ("omitted", "today", "weekday") and rng.random() < 0.7:
         w_kind = "explicit"
     if w_kind == "explicit":
         call_date, w, b = explicit_date(rng, today, qlang)
+        when = None
+    elif w_kind in ("weekday", "offset", "week", "named"):
+        call_date, b = relative_date(rng, w_kind, qlang)
+        w = b
+        if w_kind == "named":   # "on Independence Day", "స్వాతంత్ర్య దినోత్సవం రోజు", "ఆగస్టు 15 న"
+            w = {"te": b + (" న" if b[-1].isdigit() else " రోజు"), "en": "on " + b,
+                 "tl": b + rng.choice([" roju", " na", ""])}[qlang]
         when = None
     else:
         when = "today" if w_kind == "omitted" else w_kind
@@ -532,9 +652,16 @@ def build(n_train: int = 40_000, n_val_seen: int = 500, n_val_unseen: int = 500,
     jobs = {"train": [(1000 + i, 1000, "seen") for i in range(n_train // 1000)],
             "val": [(900_001, n_val_seen, "seen"), (900_002, n_val_unseen, "unseen")]}
     counts = {}
+    from telugu_llm.eval.questions import QUESTIONS
+    norm = lambda q: re.sub(r"[\s?.!,]+", " ", q.lower()).strip()
+    test_qs = {norm(q[2]) for q in QUESTIONS}
     with Pool(workers) as pool:
         for name, chunks in jobs.items():
             rows = [ex for part in pool.map(_chunk, chunks) for ex in part]
+            user = lambda ex: next(m["content"] for m in ex["messages"] if m["role"] == "user")
+            n0 = len(rows)
+            rows = [ex for ex in rows if norm(user(ex)) not in test_qs]
+            counts[f"{name}_dropped_as_test_questions"] = n0 - len(rows)
             with open(OUT_DIR / f"{name}.jsonl", "w", encoding="utf-8") as f:
                 for ex in rows:
                     f.write(json.dumps(ex, ensure_ascii=False) + "\n")

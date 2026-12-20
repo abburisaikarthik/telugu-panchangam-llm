@@ -3,6 +3,7 @@
     python -m telugu_llm.eval.run                 # everything -> artifacts/eval/
     python -m telugu_llm.eval.run --only answers  # just the question sets
     python -m telugu_llm.eval.run --only fluency  # just the Telugu-text check
+    python -m telugu_llm.eval.run --models "round 2"   # one model, merged into saved results
 
 Three parts:
   answers  every model answers the hand-written questions (questions.py)
@@ -31,7 +32,8 @@ from .questions import DECLINE, NO_CALL, QUESTIONS, TODAY, parse_expected
 from .scoring import (TIME_RE, declined, faithful, language_ok, score_answer, score_call)
 
 OUT = Path("artifacts/eval")
-MODELS = {  # name: (checkpoint, has the tool)
+MODELS = {  # name: (checkpoint, has the tool); the first is the main model
+    "small + tool, round 2": ("checkpoints/sft2-small/best.pt", True),
     "small + tool": ("checkpoints/sft-small/best.pt", True),
     "tiny + tool": ("checkpoints/sft-tiny/best.pt", True),
     "small, no tool": ("checkpoints/notool-small/best.pt", False),
@@ -172,6 +174,8 @@ def pct(rows, key, cond=lambda r: True):
 
 
 def report(results: dict, fluency: dict, speed: dict) -> str:
+    order = lambda d: {k: d[k] for k in list(MODELS) + ["small (pretrained)"] if k in d}
+    results, fluency = order(results), order(fluency)
     L = ["# Stage 5 evaluation", "",
          f"Hand-written questions asked on {TODAY:%a %d %b %Y}; "
          f"{2 * VAL_PER_SPLIT} Stage 4 validation conversations. Greedy decoding.", ""]
@@ -222,7 +226,7 @@ def report(results: dict, fluency: dict, speed: dict) -> str:
             L.append(f"| {s} | " + " | ".join(f"{fluency[m][s]:.3f}" for m in fn) + " |")
 
     if speed:
-        L += ["", "## Speed (small + tool)", "", "The same 20 questions on each device, batch size 1, KV cache.", "",
+        L += ["", "## Speed (small + tool; every 44M model is the same size)", "", "The same 20 questions on each device, batch size 1, KV cache.", "",
               "| | Median per answer | 90th percentile | Tokens/s |",
               "|---|---:|---:|---:|"]
         for k, v in speed.items():
@@ -247,19 +251,23 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--only", choices=["answers", "fluency", "speed", "report"],
                     help="run one part; 'report' only rewrites report.md from saved results")
+    ap.add_argument("--models", nargs="*", help="only models whose name contains one of these")
     a = ap.parse_args(argv)
+    models = {n: v for n, v in MODELS.items()
+              if not a.models or any(m in n for m in a.models)}
     sys.stdout.reconfigure(encoding="utf-8")
     OUT.mkdir(parents=True, exist_ok=True)
     cache = OUT / "results.json"
     saved = json.loads(cache.read_text(encoding="utf-8")) if cache.exists() else {}
 
     if a.only in (None, "answers"):
-        saved["answers"] = run_answers(MODELS)
+        saved.setdefault("answers", {}).update(run_answers(models))
     if a.only in (None, "fluency"):
-        saved["fluency"] = run_fluency({"small (pretrained)": "checkpoints/small/best.pt",
-                                        "small + tool": MODELS["small + tool"][0],
-                                        "small, no tool": MODELS["small, no tool"][0]})
-    if a.only in (None, "speed"):
+        ckpts = {n: c for n, (c, _) in models.items() if not n.startswith("tiny")}
+        if not a.models:
+            ckpts["small (pretrained)"] = "checkpoints/small/best.pt"
+        saved.setdefault("fluency", {}).update(run_fluency(ckpts))
+    if a.only in (None, "speed") and not a.models:
         saved["speed"] = run_speed(MODELS["small + tool"][0],
                                    (saved.get("answers") or {}).get("small + tool"))
     cache.write_text(json.dumps(saved, ensure_ascii=False, default=str), encoding="utf-8")

@@ -10,13 +10,25 @@ into its answer:
              "day_te": "సోమవారం", "city": "Hyderabad", "city_te": "హైదరాబాద్",
              "rahu_kalam": ["07:58 AM - 09:21 AM"]}
 
-Relative dates ("today", "tomorrow", ...) are resolved here, not by the
-model: date arithmetic is something a small model gets wrong and a few
-lines of code get right.
+Relative dates are resolved here, not by the model: date arithmetic is
+something a small model gets wrong and a few lines of code get right.
+The model only has to recognise the phrase and write one of:
+
+    today, tomorrow, day_after_tomorrow, yesterday
+    +3, -7                        days from today ("in 3 days", "a week ago")
+    next_sunday                   first Sunday after today ("vacche aadivaaram")
+    this_saturday                 first Saturday from today on ("ee shanivaram")
+    last_friday                   most recent Friday before today ("poyina shukravaram")
+    12-25                         month-day without a year: the occurrence from
+                                  30 days ago to 11 months ahead ("25 December",
+                                  asked on 20 Dec, is this year; "1 January" is
+                                  next year's)
+    2027-01-14                    a full date
 """
 
 from __future__ import annotations
 
+import re
 from datetime import date, datetime, timedelta
 from functools import lru_cache
 
@@ -24,6 +36,7 @@ from panchangam import CITIES, compute_panchangam
 from panchangam.__main__ import _t
 
 RELATIVE = {"today": 0, "tomorrow": 1, "day_after_tomorrow": 2, "yesterday": -1}
+WEEKDAYS = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"]
 
 TIME_FIELDS = ["rahu_kalam", "yamagandam", "gulika_kalam", "durmuhurtham", "varjyam",
                "amrita_kalam", "abhijit_muhurtham", "brahma_muhurtham"]
@@ -42,9 +55,30 @@ def _panchangam(d: date, city: str):
 
 
 def resolve_date(value: str, today: date) -> date:
-    if value in RELATIVE:
-        return today + timedelta(days=RELATIVE[value])
-    return date.fromisoformat(value)
+    v = str(value).strip().lower()
+    if v in RELATIVE:
+        return today + timedelta(days=RELATIVE[v])
+    if re.fullmatch(r"[+-]\d{1,3}", v):
+        return today + timedelta(days=int(v))
+    m = re.fullmatch(r"(next|this|last)_([a-z]+)", v)
+    if m and m.group(2) in WEEKDAYS:
+        ahead = (WEEKDAYS.index(m.group(2)) - today.weekday()) % 7
+        if m.group(1) == "this":
+            return today + timedelta(days=ahead)
+        if m.group(1) == "next":
+            return today + timedelta(days=ahead or 7)
+        return today - timedelta(days=(7 - ahead) % 7 or 7)
+    m = re.fullmatch(r"(\d{1,2})-(\d{1,2})", v)
+    if m:
+        for y in (today.year - 1, today.year, today.year + 1):
+            try:
+                d = date(y, int(m.group(1)), int(m.group(2)))
+            except ValueError:
+                continue
+            if today - timedelta(days=30) <= d <= today + timedelta(days=335):   # 366 days: leap years
+                return d
+        raise ValueError(f"no such date near {today}: {value}")
+    return date.fromisoformat(v)
 
 
 def _window(w, ref: date) -> str:
