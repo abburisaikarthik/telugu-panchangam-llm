@@ -17,6 +17,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+import time
 from dataclasses import dataclass, field
 from datetime import date
 
@@ -40,6 +41,8 @@ class Turn:
     answer: str = ""
     error: str | None = None
     messages: list = field(default_factory=list)
+    generated: int = 0                    # tokens the model generated (both passes)
+    seconds: float = 0.0                  # wall time, tool included
 
 
 class Agent:
@@ -67,7 +70,9 @@ class Agent:
         msgs = [{"role": "system", "content": system_prompt(today, city)},
                 {"role": "user", "content": question}]
         turn = Turn(question, messages=msgs)
+        t0 = time.perf_counter()
         out = self._generate(msgs, temperature, max_new)
+        turn.generated += len(out) + 1
         if out and out[0] == self.ct.id["tool_call"]:
             text = self.ct.tok.decode(out[1:])
             turn.tool_call_text = text
@@ -81,7 +86,9 @@ class Agent:
             msgs += [{"role": "tool_call", "content": text},
                      {"role": "tool_result", "content": dumps(turn.tool_result)}]
             out = self._generate(msgs, temperature, max_new)
+            turn.generated += len(out) + 1
         turn.answer = self.ct.tok.decode(out).strip()
+        turn.seconds = time.perf_counter() - t0
         msgs.append({"role": "assistant", "content": turn.answer})
         return turn
 

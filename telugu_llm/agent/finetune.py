@@ -2,6 +2,7 @@
 
     python -m telugu_llm.agent.finetune                       # from checkpoints/small/best.pt
     python -m telugu_llm.agent.finetune --base checkpoints/tiny/best.pt --out checkpoints/sft-tiny
+    python -m telugu_llm.agent.finetune --no-tool --out checkpoints/notool-small   # baseline
 
 Same next-token loss as pretraining, with two differences:
   * the data is whole conversations (data/sft/*.jsonl), padded into batches;
@@ -10,6 +11,9 @@ Same next-token loss as pretraining, with two differences:
 
 Starts from the pretrained weights, so the model already knows Telugu and
 only has to learn the conversation format and when to call the tool.
+
+--no-tool is the Stage 5 baseline: the same conversations with the tool call
+and result removed, so the model must answer from the question alone.
 """
 
 from __future__ import annotations
@@ -33,12 +37,17 @@ DATA_DIR = Path("data/sft")
 TOKENIZER = "artifacts/tokenizer/telugu-bpe-16k.json"
 
 
-def load_examples(path: Path, ct: ChatTokenizer, max_len: int) -> list[dict]:
+def strip_tool(messages: list[dict]) -> list[dict]:
+    return [m for m in messages if m["role"] not in ("tool_call", "tool_result")]
+
+
+def load_examples(path: Path, ct: ChatTokenizer, max_len: int, no_tool: bool = False) -> list[dict]:
     out, dropped = [], 0
     with open(path, encoding="utf-8") as f:
         for line in f:
             ex = json.loads(line)
-            ids, mask = ct.encode(ex["messages"])
+            msgs = strip_tool(ex["messages"]) if no_tool else ex["messages"]
+            ids, mask = ct.encode(msgs)
             if len(ids) > max_len:
                 dropped += 1
                 continue
@@ -103,6 +112,7 @@ def main(argv=None) -> int:
     ap.add_argument("--lr", type=float, default=2e-4)
     ap.add_argument("--eval-every", type=int, default=500)
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--no-tool", action="store_true", help="baseline: train without the tool")
     a = ap.parse_args(argv)
 
     device = "cuda" if torch.cuda.is_available() else "cpu"
@@ -117,8 +127,8 @@ def main(argv=None) -> int:
     ct = ChatTokenizer(load_tokenizer(TOKENIZER))
     pad_id = ct.id["pad"]
 
-    train = load_examples(DATA_DIR / "train.jsonl", ct, mc.max_seq_len)
-    val = load_examples(DATA_DIR / "val.jsonl", ct, mc.max_seq_len)
+    train = load_examples(DATA_DIR / "train.jsonl", ct, mc.max_seq_len, a.no_tool)
+    val = load_examples(DATA_DIR / "val.jsonl", ct, mc.max_seq_len, a.no_tool)
     rng = random.Random(a.seed)
     steps_per_epoch = math.ceil(len(train) / a.batch_size)
     total = int(a.epochs * steps_per_epoch)
@@ -163,7 +173,7 @@ def main(argv=None) -> int:
                 if ev["all"] < best:
                     best = ev["all"]
                     torch.save({"model": model.state_dict(), "model_config": mc.to_dict(),
-                                "step": step, "val": ev, "base": a.base}, out / "best.pt")
+                                "step": step, "val": ev, "base": a.base, "no_tool": a.no_tool}, out / "best.pt")
                 t0 = time.time()
     print(f"done: best val {best:.4f} -> {out / 'best.pt'}")
     return 0

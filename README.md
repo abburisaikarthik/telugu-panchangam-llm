@@ -9,7 +9,7 @@ A small Telugu language model, built from scratch, that answers Panchangam
 | 2. [Telugu corpus and tokenizer](#stage-2-telugu-corpus-and-tokenizer) | done |
 | 3. [Pretrain a small Llama-style model](#stage-3-pretraining) (10M → 50M → 125M) | 10M, 44M done |
 | 4. [Teach it to call the engine](#stage-4-tool-use) (fine-tuning on generated conversations) | done (44M) |
-| 5. Evaluation: tool-call accuracy, faithfulness, Telugu fluency | |
+| 5. [Evaluation](#stage-5-evaluation): hand-written questions, baselines, fluency, speed | done |
 | 6. Serve: API, chat UI, GGUF build for Ollama | |
 
 ## Stage 1: Panchangam engine
@@ -467,6 +467,137 @@ Hyderabad, a nakshatra boundary fell 0.46 seconds before the start of a
 search window, the 1-second bisection placed it just after, and the
 calculation failed. Fixed in `find_previous_crossing`, with a test.
 
+## Stage 5: Evaluation
+
+Stage 4's 96% was measured on questions from the same generator as the
+training data. Stage 5 asks harder questions: how does the model do on
+questions people would actually type, how much does the tool really help,
+does size matter, and what did fine-tuning cost?
+
+### What is measured
+
+* **145 hand-written questions** ([questions.py](telugu_llm/eval/questions.py)),
+  written freely instead of from templates and never used for training, all
+  asked on Sunday 20 Dec 2026: ordinary paraphrases in Telugu, Tenglish and
+  English (75), typos (12), Telugu script mixed with English words (12),
+  questions inside a longer sentence (10), dates the model must work out
+  ("next Sunday", "Christmas", "1 January", 10), cities the tool does not
+  have (6), questions the tool cannot answer (festivals, horoscopes, 10) and
+  chit-chat (10).
+* **300 Stage 4 validation conversations** (150 seen phrasings, 150 unseen).
+* **Correct answer**, the main score ([scoring.py](telugu_llm/eval/scoring.py)):
+  compared with the engine's true values, the final answer has every time
+  and name it should, and no time that is not true. It judges only the
+  answer, so a model without the tool is scored on the same terms. Tests
+  check that a perfect answer scores 100% on every question and that one
+  wrong digit fails.
+* Three models:
+  - **small + tool**: the Stage 4 model, 44M parameters;
+  - **tiny + tool**: the 10M model fine-tuned the same way (7 min);
+  - **small, no tool**: the 44M model fine-tuned on the same 40,000
+    conversations with the tool call and result removed, so it must answer
+    from the question alone (9 min: no tool results, so shorter conversations).
+
+### Results
+
+Full report with every answer: [artifacts/eval/report.md](artifacts/eval/report.md).
+
+| | small + tool | tiny + tool | small, no tool |
+|---|---:|---:|---:|
+| Hand-written: **correct answer** | **79%** | 70% | 17% |
+| Hand-written: right tool call (date, city, fields) | 76% | 69% | – |
+| Validation, seen phrasings: correct | 99% | 98% | 21% |
+| Validation, unseen phrasings: correct | 95% | 94% | 15% |
+| Declines what it cannot answer | 19% | 38% | 31% |
+| No tool for chit-chat | 60% | 60% | 70% |
+| Answers in the question's language | 99% | 99% | 100% |
+
+Hand-written questions by category, correct answers:
+
+| Category | n | small + tool | tiny + tool | small, no tool |
+|---|---:|---:|---:|---:|
+| Paraphrases | 75 | 87% | 83% | 20% |
+| Typos | 12 | 75% | 50% | 17% |
+| Telugu + English mixed | 12 | 100% | 100% | 25% |
+| Question inside a longer sentence | 10 | 80% | 30% | 0% |
+| Dates to work out | 10 | **0%** | 0% | 0% |
+
+What this says:
+
+**1. The tool is what makes the answers right.** Same model, same
+conversations: 79% correct with the tool, 17% without. What the no-tool
+model *does* get right is revealing. It learned what can be read off the
+date: across all 445 questions, the Telugu year (10/10) and month (9/11),
+and Rahu Kalam about 40% of the time (it depends on the weekday and on sunrise and sunset, which change
+smoothly with the season). Everything that depends on the Moon (tithi,
+nakshatra, varjyam, amrita kalam) is 0%. A language model can pick up a
+smooth pattern from 40,000 examples; it cannot calculate the Moon's
+position.
+
+**2. Real questions are harder than generated ones.** 95–99% on
+validation, 79% on hand-written questions. The model generalises well to new
+wording (87% on paraphrases, 100% on mixed Telugu and English) but breaks
+on whatever the templates never showed:
+* **Date arithmetic: 0 of 10.** "next sunday", "Christmas" and "3 రోజుల
+  తర్వాత" all became *today*. "జనవరి 1" became 1 Jan **2026**, because
+  training always put a written date in the current year.
+* **It almost never says "I can't".** "ugadi eppudu?" fetched today's good
+  times, "When is Diwali next year?" the Telugu year, and "Ongole lo ivala
+  rahukalam" Hyderabad's Rahu Kalam. The only refusals it learned were
+  for the six unknown cities in the training data.
+* **Off-topic requests became tool calls**: "Write a poem about the moon"
+  answered with Durmuhurtham.
+
+**3. Size helps a little.** The 10M model trails by 9 points overall. The
+gap is largest where the question takes more reading: inside a longer
+sentence (80% vs 30%) and with typos (75% vs 50%).
+
+### What fine-tuning cost
+
+Loss on held-out pretraining text, the same text windows for each model:
+
+| Text | small (pretrained) | small + tool | small, no tool |
+|---|---:|---:|---:|
+| Telugu web text | 3.50 | 6.44 | 9.30 |
+| Telugu Wikipedia | 2.78 | 5.71 | 8.45 |
+| English | 2.64 | 5.63 | 7.69 |
+| Tenglish | 2.73 | 5.92 | 8.04 |
+
+Fine-tuning **wiped out most of the general language ability** ("catastrophic
+forgetting"): perplexity on Telugu text went from 33 to 630. The same prompt,
+before and after:
+
+* pretrained, **హైదరాబాద్ నగరం** → నుంచి ఉత్తరాది రాష్ట్రమైన కేరళకు వెళ్లే బస్సులు, ట్రాఫిక్‌ను మూసివేశారు…
+* fine-tuned, **హైదరాబాద్ నగరం** → . ఈ నగరాలకు చెప్పగలను: హైదరాబాద్, విజయవాడ, విశాఖపట్నం, తిరుపతి…
+
+The fine-tuned model can only say what the 40,000 conversations taught it.
+For a single-purpose assistant that is not fatal, but it explains why the
+model is brittle on anything unfamiliar. The usual remedies: mix
+pretraining text into the fine-tuning batches, use a lower learning rate,
+and train for fewer steps.
+
+### Speed
+
+The same 20 questions, one at a time, 44M model with KV cache:
+
+| | Median per answer | 90th percentile | Tokens/s |
+|---|---:|---:|---:|
+| GPU (RTX 4050 laptop) | 0.73 s | 1.32 s | 94 |
+| CPU (i7-13620H) | 0.67 s | 1.40 s | 97 |
+
+The CPU is as fast as the GPU. With one question at a time, a model this
+small spends its time on per-step overhead (launching many tiny GPU
+operations for every token), not on arithmetic. For serving (Stage 6) that
+means no GPU is needed. An answer takes 0.7 s, including the engine call.
+
+### Run it
+
+```powershell
+python -m telugu_llm.agent.finetune --no-tool --out checkpoints/notool-small               # 9 min
+python -m telugu_llm.agent.finetune --base checkpoints/tiny/best.pt --out checkpoints/sft-tiny --lr 5e-4   # 7 min
+python -m telugu_llm.eval.run       # ~20 min -> artifacts/eval/report.md
+```
+
 ## Project layout
 
 ```
@@ -484,9 +615,11 @@ telugu_llm/
   pretrain/            Stage 3: token files, data mix, training loop, sampling
   agent/               Stage 4: tool, chat format, conversation generator,
                        fine-tuning, chat loop, evaluation
+  eval/                Stage 5: hand-written questions, scoring, model comparison
 artifacts/tokenizer/   trained tokenizers and report
 artifacts/pretrain/    training logs and settings
 artifacts/agent/       fine-tuning log, evaluation report
+artifacts/eval/        Stage 5 report and every model answer
 tests/
   test_published.py    engine vs. a published panchangam
   test_invariants.py   engine properties that must always hold
@@ -494,5 +627,6 @@ tests/
   test_romanize.py     Telugu -> Tenglish rules
   test_model.py        model shapes, causality, RoPE, KV cache, sizes, can it learn
   test_agent.py        tool, chat format and loss mask, generated data, batching
+  test_eval.py         hand-written questions are valid, the scorer is fair
 data/                  downloaded and cleaned text (not in Git)
 ```

@@ -11,3 +11,6 @@ checkpoints/
 *.bin
 *.safetensors
 *.gguf
+
+# Stage 5 cache of all results (report.md and answers-*.jsonl are kept)
+artifacts/eval/results.json
