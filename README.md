@@ -3,6 +3,8 @@
 A small Telugu language model, built from scratch, that answers Panchangam
 (పంచాంగం) questions by calling an exact calculation engine.
 
+![The chat page answering a question in Telugu, one in Tenglish and one in English, with the engine call under each answer](docs/chat-screenshot.jpg)
+
 | Stage | Status |
 |---|---|
 | 1. [Panchangam engine](#stage-1-panchangam-engine) (the tool) | done |
