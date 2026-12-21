@@ -14,6 +14,101 @@ A small Telugu language model, built from scratch, that answers Panchangam
 | 5. [Evaluation](#stage-5-evaluation): hand-written questions, baselines, fluency, speed | done |
 | 6. [Serving](#stage-6-serving): HTTP API, streaming chat page, release bundle | done |
 
+## Model architecture
+
+A decoder-only transformer in the style of Llama, written from scratch in
+[model.py](telugu_llm/model/model.py) (about 230 lines of PyTorch). It reads
+tokens and predicts the next one, and it can only look back at earlier tokens.
+Chat and tool calls are the same next-token prediction over a text format
+(see [Stage 4](#conversation-format)).
+
+```mermaid
+flowchart TB
+    IN["Tokens<br/>(16,384-token Telugu / English / Tenglish vocabulary)"] --> EMB["Token embedding<br/>16,384 x 512"]
+    EMB --> B
+    subgraph B["Transformer block, repeated 12 times"]
+        direction TB
+        N1["RMSNorm"] --> ATT["Causal self-attention<br/>8 query heads, 4 key/value heads (GQA)<br/>RoPE on queries and keys"]
+        ATT --> R1(("+"))
+        R1 --> N2["RMSNorm"] --> FFN["SwiGLU feed-forward<br/>512 -> 1408 -> 512"]
+        FFN --> R2(("+"))
+    end
+    B --> NF["Final RMSNorm"]
+    NF --> OUT["Output layer<br/>shares weights with the embedding"]
+    OUT --> P["Scores for each of the 16,384 possible next tokens"]
+```
+
+Each `+` is a residual connection: the block's input is added back to its
+output, so every block makes a small change to a running "stream" rather than
+replacing it.
+
+### The 44M model in numbers
+
+| | |
+|---|---|
+| Layers | 12 |
+| Width (`dim`) | 512 |
+| Attention heads | 8 query heads of size 64; 4 key/value heads |
+| Feed-forward width | 1,408 (SwiGLU) |
+| Vocabulary | 16,384 tokens |
+| Context | 1,024 tokens |
+| Parameters | 43,790,848 |
+| Weights on disk | 167 MB in float32, 84 MB in float16 (the release) |
+
+Where the parameters are:
+
+| Part | Parameters | Share |
+|---|---:|---:|
+| Token embedding (also the output layer) | 8,388,608 | 19% |
+| Attention, 12 layers × 786,432 | 9,437,184 | 22% |
+| Feed-forward, 12 layers × 2,162,688 | 25,952,256 | 59% |
+| Norms | 12,800 | 0.03% |
+
+The same code builds all three sizes in [config.py](telugu_llm/model/config.py)
+(tiny 10M, small 44M, base 123M), only wider and deeper.
+
+### The parts, and why each one
+
+* **RMSNorm** before attention and before the feed-forward ("pre-norm").
+  Each vector is scaled to a steady size so that training stays stable as
+  layers stack up. It is simpler than the original LayerNorm (no mean, no
+  bias) and works as well. It is computed in float32 even when the rest runs
+  in bfloat16.
+* **Rotary position embeddings (RoPE).** Attention by itself does not know
+  word order. RoPE rotates each query and key vector by an angle that grows
+  with its position, so the match between two tokens depends on how far apart
+  they are. There are no position weights to learn.
+* **Causal self-attention.** Each token gathers information from the tokens
+  before it, never after (the causal mask). This is what lets the model
+  generate text left to right, and the test suite checks that changing a
+  later token never changes an earlier prediction.
+* **Grouped-query attention (GQA).** 8 heads ask questions (queries), but
+  only 4 sets of keys and values answer them, each shared by 2 heads. That
+  halves the memory for keys and values, which matters when generating.
+* **SwiGLU feed-forward.** Where most of the parameters, and most of what the
+  model "knows", sit. Two projections up to 1,408; one passes through the
+  SiLU function and acts as a gate on the other; a third projects back to
+  512: `w2(silu(w1 x) * w3 x)`.
+* **Tied embeddings.** The table that turns a token into a vector is also
+  used, in reverse, to turn the final vector into scores for every token. It
+  saves 8.4M parameters (16% of the model), which matters at this size.
+* **No bias terms** anywhere, as in Llama: they add parameters without
+  helping.
+* **Initialisation:** weights start small and random (standard deviation
+  0.02). The two layers that write into the residual stream start smaller
+  still (divided by √(2 × layers)), so the stream does not grow with depth.
+
+### Generating text
+
+[`Transformer.stream`](telugu_llm/model/model.py) produces one token at a
+time with a **KV cache**. The prompt is processed once, and the keys and
+values of every layer are kept. Each new token then needs only one position
+of work instead of re-reading the whole conversation. For this model the
+cache holds 24 KB per token (12 layers × 4 key/value heads × 64 × 2, in
+float32). GQA is why that is not 48 KB. Sampling is greedy (temperature 0) in
+the assistant, so the same question always gets the same answer.
+
+
 ## Stage 1: Panchangam engine
 
 Exact, location-aware Telugu Panchangam calculations: the **tool layer**
@@ -192,9 +287,8 @@ tok.encode("రేపు రాహుకాలం ఎప్పుడు?").token
 ## Stage 3: Pretraining
 
 A Llama-style decoder written out in full in
-[telugu_llm/model/model.py](telugu_llm/model/model.py): RMSNorm, rotary
-position embeddings, SwiGLU, grouped-query attention, no biases, output layer
-tied to the embedding. Three sizes, same code:
+[telugu_llm/model/model.py](telugu_llm/model/model.py) (see
+[Model architecture](#model-architecture)). Three sizes, same code:
 
 | Preset | Params | Shape | Context | Tokens (20 per param) | Time on RTX 4050 laptop |
 |---|---:|---|---:|---:|---|
