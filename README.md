@@ -3,6 +3,9 @@
 A small Telugu language model, built from scratch, that answers Panchangam
 (పంచాంగం) questions by calling an exact calculation engine.
 
+**Download the model:** [saikarthikabburi/telugu-panchangam-44m](https://huggingface.co/saikarthikabburi/telugu-panchangam-44m)
+on Hugging Face (84 MB, loads with `transformers`).
+
 ![The chat page answering a question in Telugu, one in Tenglish and one in English, with the engine call under each answer](docs/chat-screenshot.jpg)
 
 | Stage | Status |
@@ -866,6 +869,9 @@ The server uses the release when it exists, and the round-2 checkpoint
 otherwise. The release is not in Git (`release/` is ignored).
 
 ### Hugging Face format
+
+Published at [saikarthikabburi/telugu-panchangam-44m](https://huggingface.co/saikarthikabburi/telugu-panchangam-44m)
+under CC-BY-SA-4.0, following the Wikipedia text in its training data.
 
 ```powershell
 pip install safetensors transformers
