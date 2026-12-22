@@ -84,9 +84,10 @@ RoPE, RMSNorm, tied embeddings, context {cfg['max_seq_len']} tokens.`
 
 ## How well it works
 
-On 145 hand-written questions (never trained on), 82% of answers are fully
-correct: every time and name right and nothing invented. Without the tool,
-the same model is correct 17% of the time. Details:
+On hand-written questions (never trained on), 82% of the 119 that have an
+answer are fully correct: every time and name right and nothing invented.
+The same base model fine-tuned without the tool gets 17%. The other 26
+questions test declining and small talk, where it is weaker. Details:
 [Stage 5](https://github.com/abburisaikarthik/telugu-panchangam-llm#stage-5-evaluation).
 
 ## Limits

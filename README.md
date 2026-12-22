@@ -865,6 +865,22 @@ Two things the export checks or fixes:
 The server uses the release when it exists, and the round-2 checkpoint
 otherwise. The release is not in Git (`release/` is ignored).
 
+### Hugging Face format
+
+```powershell
+pip install safetensors transformers
+python -m telugu_llm.serve.export_hf --repo-id <user>/telugu-panchangam-44m   # ~2 min -> release/hf/
+```
+
+The model has the same parts as Llama, computed the same way, so
+[export_hf.py](telugu_llm/serve/export_hf.py) only renames the weights, and
+the result loads with `AutoModelForCausalLM` without this project's code. The
+chat format becomes a chat template. The script accepts the folder only if it
+matches the original on the 145 hand-written conversations: the same token
+ids and the same next token at all 11,308 steps the model writes. It uploads
+nothing. The engine is not included, so the model card shows how to install
+it from this repository.
+
 ### Not done: a GGUF build for Ollama
 
 The plan included converting the model for llama.cpp / Ollama. Two reasons
@@ -899,7 +915,8 @@ telugu_llm/
   agent/               Stage 4: tool, chat format, conversation generator,
                        fine-tuning, chat loop, evaluation
   eval/                Stage 5: hand-written questions, scoring, model comparison
-  serve/               Stage 6: HTTP server, chat page (static/), release export
+  serve/               Stage 6: HTTP server, chat page (static/), release export,
+                       Hugging Face export and model card
 artifacts/tokenizer/   trained tokenizers and report
 artifacts/pretrain/    training logs and settings
 artifacts/agent/       fine-tuning log, evaluation report
@@ -913,6 +930,7 @@ tests/
   test_agent.py        tool, chat format and loss mask, generated data, batching
   test_eval.py         hand-written questions are valid, the scorer is fair
   test_serve.py        API routes, streaming, bad requests, Telugu text pieces
+  test_export_hf.py    Hugging Face version: same logits, same chat tokens
 data/                  downloaded and cleaned text (not in Git)
 release/               Stage 6 release bundle (not in Git)
 ```

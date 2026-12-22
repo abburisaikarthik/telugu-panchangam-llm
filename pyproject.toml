@@ -20,6 +20,8 @@ data = [
 # Stage 3: pretraining. Install torch from the PyTorch index for CUDA:
 #   pip install torch --index-url https://download.pytorch.org/whl/cu128
 train = ["torch>=2.4", "numpy>=1.26"]
+# Hugging Face export (python -m telugu_llm.serve.export_hf)
+hf = ["transformers>=5", "safetensors>=0.4"]
 
 [build-system]
 requires = ["setuptools>=68"]
