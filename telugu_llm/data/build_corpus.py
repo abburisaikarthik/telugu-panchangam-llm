@@ -8,6 +8,10 @@ Clean output (reused for pretraining in Stage 3):
     data/clean/<source>.val.txt     ~1% of documents, held out, never trained on
     data/clean/stats.json           what the cleaning kept and dropped
 
+A source marked per_file (sources.py) is cleaned one file at a time, in
+parallel with --workers N: each file becomes its own part, <source>.train-NN.txt / <source>.val-NN.txt, with
+duplicates removed within each file. iter_source_docs reads either layout.
+
 Which documents go to validation depends only on a hash of the document,
 so the split is the same every time the pipeline runs.
 """
@@ -17,6 +21,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+from multiprocessing import Pool
 from pathlib import Path
 
 import pyarrow.parquet as pq
@@ -48,9 +53,9 @@ def _bucket(text: str, n: int = 100) -> int:
     return int.from_bytes(hashlib.blake2b(text.encode(), digest_size=4).digest(), "big") % n
 
 
-def read_parquet_docs(key: str):
+def read_parquet_docs(key: str, files: tuple[str, ...] | None = None):
     src = SOURCES[key]
-    for f in src.files:
+    for f in files or src.files:
         pf = pq.ParquetFile(local_path(key, f))
         for batch in pf.iter_batches(columns=[src.text_column], batch_size=2048):
             for text in batch.column(0).to_pylist():
@@ -58,20 +63,18 @@ def read_parquet_docs(key: str):
                     yield text
 
 
-def clean_source(key: str) -> dict:
+def _clean_to(key: str, files: tuple[str, ...], train_path: Path, val_path: Path) -> dict:
     src = SOURCES[key]
-    CLEAN_DIR.mkdir(parents=True, exist_ok=True)
     dedup = Deduper()
     stats = {"docs_in": 0, "docs_kept": 0, "chars_in": 0, "chars_train": 0, "chars_val": 0}
 
     def counted():
-        for doc in read_parquet_docs(key):
+        for doc in read_parquet_docs(key, files):
             stats["docs_in"] += 1
             stats["chars_in"] += len(doc)
             yield doc
 
-    with open(CLEAN_DIR / f"{key}.train.txt", "w", encoding="utf-8") as tr, \
-         open(CLEAN_DIR / f"{key}.val.txt", "w", encoding="utf-8") as va:
+    with open(train_path, "w", encoding="utf-8") as tr, open(val_path, "w", encoding="utf-8") as va:
         for doc in clean_docs(counted(), src.language, dedup):
             stats["docs_kept"] += 1
             if _bucket(doc) == 0:
@@ -82,6 +85,41 @@ def clean_source(key: str) -> dict:
                 stats["chars_train"] += len(doc)
     stats["duplicate_paragraphs_dropped"] = dedup.dropped
     return stats
+
+
+def _clean_part(job: tuple[str, int, str]) -> dict:
+    key, i, f = job
+    return _clean_to(key, (f,), CLEAN_DIR / f"{key}.train-{i:02d}.txt", CLEAN_DIR / f"{key}.val-{i:02d}.txt")
+
+
+def clean_source(key: str, workers: int = 1) -> dict:
+    """Clean one source. A per_file source has each file cleaned in its own
+    process (up to `workers` at once) into its own part; duplicates are then
+    removed within each file, not across files."""
+    src = SOURCES[key]
+    CLEAN_DIR.mkdir(parents=True, exist_ok=True)
+    for old in clean_paths(key, "train") + clean_paths(key, "val"):
+        old.unlink()                       # never mix the two layouts
+    if not src.per_file:
+        return _clean_to(key, src.files, CLEAN_DIR / f"{key}.train.txt", CLEAN_DIR / f"{key}.val.txt")
+    jobs = [(key, i, f) for i, f in enumerate(src.files)]
+    with Pool(max(1, min(workers, len(jobs)))) as pool:
+        parts = pool.map(_clean_part, jobs, chunksize=1)
+    return {k: sum(p[k] for p in parts) for k in parts[0]}
+
+
+def clean_paths(key: str, split: str) -> list[Path]:
+    """The clean files of a source: one file, or its parts in file order."""
+    single = CLEAN_DIR / f"{key}.{split}.txt"
+    return [single] if single.exists() else sorted(CLEAN_DIR.glob(f"{key}.{split}-[0-9][0-9].txt"))
+
+
+def iter_source_docs(key: str, split: str):
+    paths = clean_paths(key, split)
+    if not paths:
+        raise FileNotFoundError(f"no clean {split} text for {key}; run build_corpus clean")
+    for p in paths:
+        yield from iter_clean_docs(p)
 
 
 def iter_clean_docs(path: Path):
@@ -143,14 +181,19 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("step", choices=["clean", "mix"])
     ap.add_argument("--sources", nargs="*", default=TEXT_SOURCES)
+    ap.add_argument("--workers", type=int, default=1,
+                    help="clean a many-file source with this many processes")
     a = ap.parse_args(argv)
 
     if a.step == "clean":
         path = CLEAN_DIR / "stats.json"
-        all_stats = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
         for key in a.sources:
             print(f"cleaning {key} ...", flush=True)
-            all_stats[key] = s = clean_source(key)
+            s = clean_source(key, a.workers)
+            # Read again just before writing: other sources may be cleaned
+            # at the same time by other processes (cloud/data.sh).
+            all_stats = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+            all_stats[key] = s
             print(f"  docs {s['docs_in']:,} -> {s['docs_kept']:,}   "
                   f"chars {s['chars_in']:,} -> {s['chars_train'] + s['chars_val']:,}   "
                   f"duplicate paragraphs dropped {s['duplicate_paragraphs_dropped']:,}")

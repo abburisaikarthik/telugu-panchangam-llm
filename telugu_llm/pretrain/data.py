@@ -40,8 +40,44 @@ MIXES = {
         "panchangam": 0.04,
     },
 }
-MIXES["base"] = MIXES["small"]
 MIX = MIXES["tiny"]
+
+# The 125M model (Stage 7) reads ~6B tokens, more than most sources hold. Its
+# mix is worked out from the token counts in meta.json: each smaller source
+# keeps its share from the small mix, but is capped so it is read at most
+# MAX_EPOCHS times; what is left goes to the Telugu web text (Sangraha), split
+# by size, so the large sources are repeated as little as possible.
+# Repeating data up to ~4 times costs little compared with new data
+# (Muennighoff et al. 2023, "Scaling Data-Constrained Language Models").
+MAX_EPOCHS = 4.0
+CAPPED_SHARES = {"te_wiki": 0.12, "en_simplewiki": 0.14,
+                 # romanized Telugu: 14% in all (machine-transliterated + our romanizer)
+                 "te_latn_sangraha": 0.02, "te_latn_more": 0.05,
+                 "te_romanized": 0.03, "te_romanized_more": 0.04,
+                 "panchangam": 0.01, "panchangam_more": 0.03}
+FILL_SOURCES = ["te_sangraha", "te_sangraha_extra", "te_sangraha_more"]
+
+
+def capped_mix(train_tokens: dict[str, int], total: int, max_epochs: float = MAX_EPOCHS,
+               shares: dict[str, float] = CAPPED_SHARES,
+               fill: list[str] = FILL_SOURCES) -> dict[str, float]:
+    """Source -> share of training sequences, for `total` training tokens.
+    Sources missing from train_tokens are left out."""
+    mix = {}
+    for name, share in shares.items():
+        if name in train_tokens:
+            mix[name] = min(share, max_epochs * train_tokens[name] / total)
+    fill = [n for n in fill if n in train_tokens]
+    rest, size = 1.0 - sum(mix.values()), sum(train_tokens[n] for n in fill)
+    for n in fill:
+        mix[n] = rest * train_tokens[n] / size
+    return {n: round(v, 5) for n, v in mix.items()}
+
+
+def epochs(mix: dict[str, float], train_tokens: dict[str, int], total: int) -> dict[str, float]:
+    """How many times each source is read."""
+    w = sum(mix.values())
+    return {n: mix[n] / w * total / train_tokens[n] for n in mix}
 
 
 class TokenMix:

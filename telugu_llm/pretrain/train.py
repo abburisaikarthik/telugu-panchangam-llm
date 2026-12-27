@@ -32,7 +32,7 @@ import torch
 from telugu_llm.model import PRESETS, ModelConfig, Transformer
 from telugu_llm.tokenizer.spec import load_tokenizer
 
-from .data import MIXES, TokenMix
+from .data import MIXES, TokenMix, capped_mix, epochs
 
 PROMPTS = [
     "రేపు హైదరాబాద్‌లో",
@@ -46,7 +46,8 @@ PROMPTS = [
 @dataclass
 class TrainConfig:
     preset: str = "tiny"
-    mix: str = ""                  # data mix name (data.MIXES); default = preset
+    mix: str = ""                  # data mix name (data.MIXES); default = preset;
+                                   # "capped" = worked out from meta.json (data.capped_mix)
     run: str = ""                  # checkpoint folder name; default = preset
     tokens: int = 0                # total training tokens; 0 = 20 x parameters
     batch_size: int = 32           # sequences per micro-batch
@@ -144,7 +145,6 @@ def main(argv=None) -> int:
     ctx = (torch.autocast("cuda", dtype=torch.bfloat16) if device == "cuda" else nullcontext())
 
     meta = TokenMix.meta()
-    mix = MIXES[tc.mix or tc.preset]
     mc = ModelConfig(**{**PRESETS[tc.preset].to_dict(), "vocab_size": meta["vocab_size"]})
     run_dir = Path("checkpoints") / (tc.run or tc.preset)
     run_dir.mkdir(parents=True, exist_ok=True)
@@ -154,6 +154,16 @@ def main(argv=None) -> int:
     n_params = model.num_params()
     T = tc.seq_len or mc.max_seq_len
     tokens_total = tc.tokens or 20 * n_params
+    mix_name = tc.mix or tc.preset
+    if mix_name == "capped":
+        train_tokens = {n: c["train"] for n, c in meta["tokens"].items()}
+        mix = capped_mix(train_tokens, tokens_total)
+        from .data import MAX_EPOCHS
+        for n, e in epochs(mix, train_tokens, tokens_total).items():
+            warn = "   <- WARNING: more than the cap; is a source missing?" if e > MAX_EPOCHS + 0.01 else ""
+            print(f"  mix {n:18s} {100 * mix[n]:5.1f}%  read {e:.2f} times{warn}")
+    else:
+        mix = MIXES[mix_name]
     tokens_per_step = tc.batch_size * tc.accum * T
     total_steps = math.ceil(tokens_total / tokens_per_step)
     warmup = max(1, int(tc.warmup_frac * total_steps))
@@ -208,8 +218,9 @@ def main(argv=None) -> int:
             n = 50 if step % 50 == 0 else step % 50
             tps = n * tokens_per_step / dt
             eta = (total_steps - step) * tokens_per_step / tps / 60
+            mem = f"  {torch.cuda.max_memory_allocated() / 2**30:.1f} GB" if device == "cuda" else ""
             print(f"step {step:>6}/{total_steps}  loss {loss_sum:.3f}  lr {lr:.2e}  "
-                  f"gnorm {gnorm:.2f}  {tps / 1e3:.0f}k tok/s  eta {eta:.0f} min", flush=True)
+                  f"gnorm {gnorm:.2f}  {tps / 1e3:.0f}k tok/s  eta {eta:.0f} min{mem}", flush=True)
             log.write(json.dumps({"step": step, "tokens": step * tokens_per_step,
                                   "loss": loss_sum, "lr": lr, "gnorm": gnorm,
                                   "tok_per_s": tps}) + "\n")

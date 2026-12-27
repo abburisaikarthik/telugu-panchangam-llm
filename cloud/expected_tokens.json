@@ -1,0 +1,30 @@
+{
+  "te_wiki": {
+    "train": 45037167,
+    "val": 467495
+  },
+  "te_sangraha": {
+    "train": 87155185,
+    "val": 825086
+  },
+  "en_simplewiki": {
+    "train": 71747074,
+    "val": 666090
+  },
+  "te_latn_sangraha": {
+    "train": 89561104,
+    "val": 962992
+  },
+  "te_romanized": {
+    "train": 66331847,
+    "val": 1272819
+  },
+  "panchangam": {
+    "train": 26772080,
+    "val": 175757
+  },
+  "te_sangraha_extra": {
+    "train": 336563804,
+    "val": 3529976
+  }
+}

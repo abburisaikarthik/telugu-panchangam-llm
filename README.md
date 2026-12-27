@@ -16,6 +16,7 @@ on Hugging Face (84 MB, loads with `transformers`).
 | 4. [Teach it to call the engine](#stage-4-tool-use) (fine-tuning on generated conversations) | done (44M) |
 | 5. [Evaluation](#stage-5-evaluation): hand-written questions, baselines, fluency, speed | done |
 | 6. [Serving](#stage-6-serving): HTTP API, streaming chat page, release bundle | done |
+| 7. [The 125M model on a rented GPU](#stage-7-the-125m-model-on-a-rented-gpu) | scripts ready |
 
 ## Model architecture
 
@@ -297,7 +298,7 @@ A Llama-style decoder written out in full in
 |---|---:|---|---:|---:|---|
 | tiny | 10.1M | dim 256, 8 layers, 8 heads (4 KV) | 512 | 202M | **46 min** (done) |
 | small | 43.8M | dim 512, 12 layers, 8 heads (4 KV) | 1024 | 876M | **9 h 45 min** (done) |
-| base | 122.7M | dim 768, 16 layers, 12 heads (4 KV) | 1024 | 2.45B | ~70 h (measured 10k tok/s); rent a GPU |
+| base | 122.7M | dim 768, 16 layers, 12 heads (4 KV) | 1024 | 2.45B | ~70 h (measured 10k tok/s); rented GPU, 6B tokens: [Stage 7](#stage-7-the-125m-model-on-a-rented-gpu) |
 
 ### Training data
 
@@ -903,6 +904,92 @@ it was left out:
 It is a good exercise in model formats, but it would not make this
 assistant better.
 
+## Stage 7: The 125M model on a rented GPU
+
+The base preset (122.7M parameters) would take about 70 hours on the
+laptop, so it is trained on one rented GPU. An RTX 4090 costs about
+$0.34-0.45 an hour on GPU marketplaces (December 2026), and is the
+cheapest way to train a model this size: bigger GPUs finish sooner but
+cost more per token.
+
+### How much data
+
+The 20-tokens-per-parameter rule (Chinchilla) gives the best model for a
+fixed amount of compute. A small model that will be used a lot is worth
+training longer, so this one reads **6B tokens** (about 50 per parameter),
+roughly a day on a 4090.
+
+The 44M model's data has 723M distinct tokens: 6B would read the Telugu
+web text 8 times. So Stage 7 adds data:
+
+| New source | What | Tokens (about) |
+|---|---|---:|
+| te_sangraha_more | the other 36 of Sangraha's 41 verified Telugu files (12.3 GB) | 2.9B |
+| te_latn_more | 4 more romanized-Telugu files from Sangraha | 0.36B |
+| te_romanized_more | our romanizer on half of te_sangraha_extra | 0.25B |
+| panchangam_more | 27,000 more generated days | 0.08B |
+
+The mix (`--mix capped`, [data.py](telugu_llm/pretrain/data.py)) is worked
+out from the token counts: each smaller source keeps its share but is read
+at most 4 times (repeating data up to about 4 times costs little; see
+Muennighoff et al. 2023, "Scaling Data-Constrained Language Models"), and
+the rest goes to the Telugu web text, which is then read about 1.3 times.
+
+| Source | Share | Times read |
+|---|---:|---:|
+| Telugu web text (3 Sangraha sources) | 74.2% | 1.34 |
+| Telugu Wikipedia | 3.0% | 4.0 |
+| Simple English Wikipedia | 4.8% | 4.0 |
+| Romanized Telugu (4 sources) | 14.0% | 0.8-2.7 |
+| Generated Panchangam text | 4.0% | 2.2 |
+
+### Running it
+
+Everything runs on the rented machine; nothing is uploaded from the laptop.
+The data is rebuilt there from Hugging Face, and the check at the end of
+`data.sh` confirms the older sources came out token for token the same as
+the laptop's ([cloud/expected_tokens.json](cloud/expected_tokens.json)).
+
+```bash
+# 1. a Linux machine with one GPU (24 GB) and ~100 GB of disk
+curl -fsSL https://raw.githubusercontent.com/abburisaikarthik/telugu-panchangam-llm/main/cloud/setup.sh | bash
+cd /workspace/telugu-panchangam-llm        # or ~/telugu-panchangam-llm
+
+bash cloud/data.sh                         # 2. download, clean, tokenize (~1 h)
+bash cloud/bench.sh                        # 3. speed and memory per batch size (~5 min)
+
+export HF_TOKEN=...                        # 4. train (~24 h), with backups
+REPO=your-user/telugu-panchangam-125m-checkpoints BATCH=16 bash cloud/train.sh
+tail -f logs/train.log
+```
+
+Training runs in tmux, so it keeps going when you disconnect. Every 250
+steps (about 30 minutes) it evaluates and writes a checkpoint, and a
+second process uploads it to a private Hugging Face repo, keeping one
+copy (older uploads are squashed). If the machine is lost, run the same
+steps on a new one: `train.sh` restores the checkpoint and continues.
+
+Settings: 524k tokens per step (16 sequences x 32 accumulation x 1024),
+11,445 steps, peak learning rate 6e-4 with 2% warmup and cosine decay to
+10%, AdamW with weight decay 0.1, bf16, `torch.compile` (Linux only).
+
+Cleaning and tokenizing run in parallel (`--workers`): each new Sangraha
+file is cleaned in its own process (duplicates are removed within a file;
+Sangraha is already deduplicated by its authors), and parts are tokenized
+in parallel and joined in order, which gives exactly the same tokens as
+one process (checked on Telugu Wikipedia split in two).
+
+### Found on the way: the engine was wrong in other threads
+
+Swiss Ephemeris keeps its settings per thread, and the engine set the
+Lahiri ayanamsa once, at import. Any other thread got the library's
+default zodiac, so nakshatra and yoga times came out about 1.5 hours off
+(tithi and vara,
+which do not depend on it, were right). The chat server answers each
+request in its own thread, so its nakshatra and yoga answers were wrong.
+Now each thread sets the ayanamsa before its first calculation, and a
+test checks that several threads give the same answers as one.
+
 ## Project layout
 
 ```
@@ -923,6 +1010,8 @@ telugu_llm/
   eval/                Stage 5: hand-written questions, scoring, model comparison
   serve/               Stage 6: HTTP server, chat page (static/), release export,
                        Hugging Face export and model card
+  pretrain/backup.py   Stage 7: checkpoint backup to a private Hugging Face repo
+cloud/                 Stage 7: setup, data, benchmark and training scripts
 artifacts/tokenizer/   trained tokenizers and report
 artifacts/pretrain/    training logs and settings
 artifacts/agent/       fine-tuning log, evaluation report
@@ -937,6 +1026,7 @@ tests/
   test_eval.py         hand-written questions are valid, the scorer is fair
   test_serve.py        API routes, streaming, bad requests, Telugu text pieces
   test_export_hf.py    Hugging Face version: same logits, same chat tokens
+  test_stage7.py       capped mix, per-file cleaning, parallel tokenizing, backup
 data/                  downloaded and cleaned text (not in Git)
 release/               Stage 6 release bundle (not in Git)
 ```

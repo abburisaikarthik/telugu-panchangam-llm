@@ -18,6 +18,10 @@ class Source:
     language: str           # "te" or "en"
     license: str
     note: str
+    # Clean each file on its own (in parallel with --workers): duplicates are
+    # then removed within each file only. Off for the older sources, so their
+    # clean text stays exactly as it was.
+    per_file: bool = False
 
 
 SOURCES: dict[str, Source] = {s.key: s for s in [
@@ -53,6 +57,18 @@ SOURCES: dict[str, Source] = {s.key: s for s in [
         note="AI4Bharat Sangraha, more verified Telugu web text (pretraining).",
     ),
     Source(
+        key="te_sangraha_more",
+        repo_id="ai4bharat/sangraha",
+        # The other 36 of the 41 files (~12.3 GB), for the 125M model (Stage 7).
+        # Cleaned in parallel, one output part per file (build_corpus --workers).
+        files=tuple(f"verified/tel/data-{i}.parquet" for i in range(5, 41)),
+        text_column="text",
+        language="te",
+        license="CC-BY-4.0",
+        note="AI4Bharat Sangraha, the rest of the verified Telugu web text (125M model).",
+        per_file=True,
+    ),
+    Source(
         key="en_simplewiki",
         repo_id="wikimedia/wikipedia",
         files=("20231101.simple/train-00000-of-00001.parquet",),
@@ -71,6 +87,17 @@ SOURCES: dict[str, Source] = {s.key: s for s in [
         language="te_Latn",
         license="CC-BY-4.0",
         note="AI4Bharat Sangraha synthetic: romanized Telugu running text.",
+    ),
+    Source(
+        key="te_latn_more",
+        repo_id="ai4bharat/sangraha",
+        # 4 more of the 64 romanized files (~0.7 GB), for the 125M model (Stage 7).
+        files=tuple(f"synthetic/tel_Latn/wiki_tel_Latn_{i:04d}_of_0063.parquet" for i in range(1, 5)),
+        text_column="text",
+        language="te_Latn",
+        license="CC-BY-4.0",
+        note="AI4Bharat Sangraha synthetic: more romanized Telugu (125M model).",
+        per_file=True,
     ),
     Source(
         key="te_xlit",
