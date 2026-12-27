@@ -866,13 +866,14 @@ Two things the export checks or fixes:
   tensor. Converting each name to float16 separately made two copies, and the
   file grew from 84 to 100 MB. The export now converts each tensor once.
 
-The server uses the release when it exists, and the round-2 checkpoint
+The server uses the release when it exists, and the round-3 checkpoint
 otherwise. The release is not in Git (`release/` is ignored).
 
 ### Hugging Face format
 
 Published at [saikarthikabburi/telugu-panchangam-44m](https://huggingface.co/saikarthikabburi/telugu-panchangam-44m)
-under CC-BY-SA-4.0, following the Wikipedia text in its training data.
+under CC-BY-SA-4.0, following the Wikipedia text in its training data. Since
+27 Dec 2026 it is the round-3 model (Stage 7); round 2 is in the repo's history.
 
 ```powershell
 pip install safetensors transformers
@@ -1019,7 +1020,7 @@ rate 1e-4, with pretraining-text replay), 15 minutes on the laptop:
 |---|---:|---:|
 | Correct answer (119 with an answer) | 82% | 82% |
 | Declined when it should (16) | 44% | **69%** |
-| No tool for chit-chat (18) | 50% | **100%** |
+| No tool for chit-chat (10) | 50% | **100%** |
 | Right language | 98% | 100% |
 | All 145 handled right | 110 (76%) | **118 (81%)** |
 | Validation, seen / unseen phrasings | 96% / 94% | 95% / 92% |
@@ -1037,8 +1038,10 @@ python -m telugu_llm.agent.finetune --data data/sft3 --replay 1 --lr 1e-4 --epoc
 python -m telugu_llm.eval.run --models "round 3"
 ```
 
-The chat and the server's fallback checkpoint now use round 3. The
-published Hugging Face model and the release bundle are still round 2.
+The chat, the server, the release bundle and the
+[published model](https://huggingface.co/saikarthikabburi/telugu-panchangam-44m)
+now use round 3. In float16 it is right on the same 118 questions, and the
+Hugging Face version gives the same next token at every step.
 
 ## Project layout
 

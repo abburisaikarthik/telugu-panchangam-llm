@@ -29,7 +29,7 @@ import torch
 SRC = Path("release/telugu-panchangam-44m")
 OUT = Path("release/hf/telugu-panchangam-44m")
 CARD = Path(__file__).parent / "hf_card.md"
-ANSWERS = Path("artifacts/eval/answers-small-tool-round-2.jsonl")
+ANSWERS = Path("artifacts/eval/answers-small-tool-round-3.jsonl")
 TODAY = date(2026, 12, 20)             # the "today" of the Stage 5 questions
 
 NAMES = {"attn_norm": "input_layernorm", "ffn_norm": "post_attention_layernorm",

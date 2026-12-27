@@ -1,7 +1,7 @@
 """Package the trained model for serving: release/telugu-panchangam-44m/
 
     python -m telugu_llm.serve.export
-    python -m telugu_llm.serve.export --ckpt checkpoints/sft2-small/best.pt --name telugu-panchangam-44m
+    python -m telugu_llm.serve.export --ckpt checkpoints/sft3-small/best.pt --name telugu-panchangam-44m
 
 A training checkpoint carries what serving never needs (training settings,
 validation history; for last.pt also the optimizer state, 3x the weights).
@@ -79,15 +79,16 @@ RoPE, RMSNorm, tied embeddings, context {cfg['max_seq_len']} tokens.`
 
 1. Pretrained on 876M tokens: Telugu web text and Wikipedia, English, and
    romanized Telugu (Tenglish).
-2. Fine-tuned on 40,000 generated tool-use conversations, with pretraining
+2. Fine-tuned on 45,000 generated tool-use conversations, with pretraining
    text mixed in so it keeps its general language ability.
 
 ## How well it works
 
 On hand-written questions (never trained on), 82% of the 119 that have an
 answer are fully correct: every time and name right and nothing invented.
-The same base model fine-tuned without the tool gets 17%. The other 26
-questions test declining and small talk, where it is weaker. Details:
+The same base model fine-tuned without the tool gets 17%. Of the other 26,
+it declines 11 of the 16 it cannot answer and handles all 10 small-talk
+questions without the tool: 118 of 145 in all. Details:
 [Stage 5](https://github.com/abburisaikarthik/telugu-panchangam-llm#stage-5-evaluation).
 
 ## Limits
@@ -96,16 +97,17 @@ questions test declining and small talk, where it is weaker. Details:
   Telangana, Chennai and Bengaluru.
 * A question far from the training patterns can get a confident wrong tool
   call (wrong item or date); the tool call is shown with every answer.
-* Declines unsupported questions (festivals, horoscopes) less than half the time.
+* Declines unsupported questions about two times in three; a town it does not
+  know can be swapped for one it does.
 * Not a general chat model.
 
-Exported {date.today().isoformat()} from the Stage 5 round-2 checkpoint.
+Exported {date.today().isoformat()} from the round-3 checkpoint (Stage 7).
 """
 
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--ckpt", default="checkpoints/sft2-small/best.pt")
+    ap.add_argument("--ckpt", default="checkpoints/sft3-small/best.pt")
     ap.add_argument("--name", default="telugu-panchangam-44m")
     ap.add_argument("--out", default="release")
     a = ap.parse_args(argv)

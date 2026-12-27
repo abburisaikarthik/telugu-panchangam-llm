@@ -83,8 +83,9 @@ only with that form. It handles one question at a time, not a longer chat.
 | | This model | Same base model, fine-tuned without the tool |
 |---|---:|---:|
 | Correct answer (119 questions that have one) | **82%** | 17% |
-| Declines when it should (16 questions) | 44% | 31% |
-| Answers small talk without calling the tool (10 questions) | 50% | 70% |
+| Declines when it should (16 questions) | 69% | 31% |
+| Answers small talk without calling the tool (10 questions) | 100% | 70% |
+| All 145 handled right | 118 (81%) | |
 
 "Correct" means every time and name in the answer is right and no time is
 made up. The author wrote the questions, and the small categories move by
@@ -97,9 +98,10 @@ On a laptop CPU (Intel i7-13620H) an answer takes about 0.8 s.
 * **It can misread a question and answer confidently.** It may ask the tool
   for the wrong item, date or city. Show the tool call next to the answer, as
   the project's chat page does.
-* **It often fails to decline.** Asked about something it does not support (festival
-  dates, horoscopes, other cities), it answers a different question more
-  often than it says no.
+* **It sometimes fails to decline.** Asked about something it does not support,
+  it says no about two times in three. A town it has never heard of is the
+  weak spot: it can swap it for a city it knows (Ongole became Hyderabad),
+  so check the city in the tool call.
 * The tool covers 15 cities: 13 in Andhra Pradesh and Telangana, plus Chennai and
   Bengaluru.
 * Panchangams differ between traditions and publishers. Check with a priest or
@@ -125,8 +127,8 @@ step of the 145 test answers.
 ## Training
 
 1. **Pretraining:** 876M tokens in 9 h 45 min on one RTX 4050 laptop GPU (6 GB).
-2. **Fine-tuning:** about 40,000 generated question, tool call and answer
-   conversations, for 14 minutes, with pretraining text mixed in so that it
+2. **Fine-tuning:** about 45,000 generated question, tool call and answer
+   conversations, for 15 minutes, with pretraining text mixed in so that it
    keeps its Telugu.
 
 | Data | Licence |
