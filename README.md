@@ -984,8 +984,7 @@ one process (checked on Telugu Wikipedia split in two).
 Swiss Ephemeris keeps its settings per thread, and the engine set the
 Lahiri ayanamsa once, at import. Any other thread got the library's
 default zodiac, so nakshatra and yoga times came out about 1.5 hours off
-(tithi and vara,
-which do not depend on it, were right). The chat server answers each
+(tithi and vara, which do not depend on it, were right). The chat server answers each
 request in its own thread, so its nakshatra and yoga answers were wrong.
 Now each thread sets the ayanamsa before its first calculation, and a
 test checks that several threads give the same answers as one.
