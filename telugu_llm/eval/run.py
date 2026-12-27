@@ -33,6 +33,7 @@ from .scoring import (TIME_RE, declined, faithful, language_ok, score_answer, sc
 
 OUT = Path("artifacts/eval")
 MODELS = {  # name: (checkpoint, has the tool); the first is the main model
+    "small + tool, round 3": ("checkpoints/sft3-small/best.pt", True),
     "small + tool, round 2": ("checkpoints/sft2-small/best.pt", True),
     "small + tool": ("checkpoints/sft-small/best.pt", True),
     "tiny + tool": ("checkpoints/sft-tiny/best.pt", True),

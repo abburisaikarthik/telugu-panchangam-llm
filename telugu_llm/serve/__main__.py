@@ -17,7 +17,7 @@ from pathlib import Path
 from .server import App, serve
 
 DEFAULT_RELEASE = Path("release/telugu-panchangam-44m")
-DEFAULT_CKPT = Path("checkpoints/sft2-small/best.pt")
+DEFAULT_CKPT = Path("checkpoints/sft3-small/best.pt")
 
 
 def load_agent(model: str | None, device: str):

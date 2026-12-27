@@ -532,19 +532,26 @@ def wpick(rng, pairs):
     return rng.choices([a for a, _ in pairs], weights=[w for _, w in pairs])[0]
 
 
-def pick_template(rng, lang, kind, split, need_city=False):
+def pick_template(rng, lang, kind, split, need_city=False, templates=None):
     """1 in 5 templates (index % 5 == 4) is held out for the "unseen" split."""
-    ts = [t for i, t in enumerate(Q[lang][kind]) if (i % 5 == 4) == (split == "unseen")]
+    ts = [t for i, t in enumerate((templates or Q)[lang][kind]) if (i % 5 == 4) == (split == "unseen")]
     with_city = [t for t in ts if "{c}" in t]
     return rng.choice(with_city if need_city and with_city else ts)
 
 
-def make_example(rng: random.Random, split: str, romanize: Romanizer) -> dict:
-    lang = wpick(rng, LANG_WEIGHTS)
+def make_example(rng: random.Random, split: str, romanize: Romanizer, kind: str | None = None,
+                 lang: str | None = None, templates: dict | None = None,
+                 unknown_cities: dict | None = None) -> dict:
+    """One conversation. kind, lang, templates and unknown_cities can be
+    given (round 3 builds on this); by default they are drawn as in round 2."""
+    Q_ = templates or Q
+    UNKNOWN = unknown_cities or UNKNOWN_CITIES
+    lang = lang or wpick(rng, LANG_WEIGHTS)
     k = LANG_IDX[lang]
-    kind = wpick(rng, KIND_WEIGHTS)
+    forced = kind is not None
+    kind = kind or wpick(rng, KIND_WEIGHTS)
     # Only kinds with 5+ templates have a held-out one; chit-chat has none.
-    while split == "unseen" and kind in ("multi_time", "multi_name", "chat", "decline"):
+    while not forced and split == "unseen" and kind in ("multi_time", "multi_name", "chat", "decline"):
         kind = wpick(rng, KIND_WEIGHTS)
     today = date(2018, 1, 1) + timedelta(days=rng.randrange(365 * 18))
     msgs = [{"role": "system", "content": system_prompt(today)}]
@@ -585,13 +592,13 @@ def make_example(rng: random.Random, split: str, romanize: Romanizer) -> dict:
         # in this split (some held-out sets have none).
         held = split == "unseen"
         kind_t = rng.choice([k for k in ("time", "name", "summary")
-                             if any("{c}" in t for i, t in enumerate(Q[qlang][k]) if (i % 5 == 4) == held)])
+                             if any("{c}" in t for i, t in enumerate(Q_[qlang][k]) if (i % 5 == 4) == held)])
     else:
         kind_t = kind
-    tmpl = pick_template(rng, qlang, kind_t, split, need_city=kind == "unknown_city")
+    tmpl = pick_template(rng, qlang, kind_t, split, need_city=kind == "unknown_city", templates=Q_)
     if kind == "unknown_city":
-        unknown = rng.choice(sorted(UNKNOWN_CITIES))
-        city_key, cname = unknown, UNKNOWN_CITIES[unknown][qk]
+        unknown = rng.choice(sorted(UNKNOWN))
+        city_key, cname = unknown, UNKNOWN[unknown][qk]
     else:
         if "{c}" not in tmpl or rng.random() < 0.45:
             city_key, cname = "hyderabad", None
@@ -628,7 +635,7 @@ def make_example(rng: random.Random, split: str, romanize: Romanizer) -> dict:
     call = {"date": call_date, "city": city_key, "fields": fields}
     res = run(call, today)
     if unknown:
-        answer = unknown_city_answer(lang, UNKNOWN_CITIES[unknown])
+        answer = unknown_city_answer(lang, UNKNOWN[unknown])
     else:
         A = Answers(lang, res, when)
         answer = "\n".join(A.field(f, when) for f in fields)

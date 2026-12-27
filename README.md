@@ -16,7 +16,7 @@ on Hugging Face (84 MB, loads with `transformers`).
 | 4. [Teach it to call the engine](#stage-4-tool-use) (fine-tuning on generated conversations) | done (44M) |
 | 5. [Evaluation](#stage-5-evaluation): hand-written questions, baselines, fluency, speed | done |
 | 6. [Serving](#stage-6-serving): HTTP API, streaming chat page, release bundle | done |
-| 7. [The 125M model on a rented GPU](#stage-7-the-125m-model-on-a-rented-gpu) | scripts ready |
+| 7. [The 125M model on a rented GPU](#stage-7-the-125m-model-on-a-rented-gpu), round-3 fine-tuning data | scripts ready; round 3 done (44M) |
 
 ## Model architecture
 
@@ -557,8 +557,8 @@ python -m telugu_llm.agent.chat "repu rahukalam eppudu?" --show-tool
 python -m telugu_llm.agent.chat           # interactive
 ```
 
-The chat uses the improved model from [Stage 5, round 2](#round-2-fixing-what-the-evaluation-found);
-its training commands are there. The Stage 4 numbers above come from the
+The chat uses the improved model from [round 3](#round-3-fine-tuning-data-aimed-at-the-remaining-mistakes)
+(Stage 7); round 2's training commands are in [Stage 5](#round-2-fixing-what-the-evaluation-found). The Stage 4 numbers above come from the
 first version of the generator and fine-tuning (commit `41894b6`).
 
 Generation uses a KV cache (added to the model in this stage): each new
@@ -782,7 +782,7 @@ python -m telugu_llm.agent.finetune --data data/sft2 --replay 1 --lr 1e-4 --epoc
 python -m telugu_llm.eval.run --models "round 2"
 ```
 
-`python -m telugu_llm.agent.chat` now uses the round-2 model.
+`python -m telugu_llm.agent.chat` now uses the round-3 model (Stage 7).
 
 ## Stage 6: Serving
 
@@ -989,6 +989,57 @@ request in its own thread, so its nakshatra and yoga answers were wrong.
 Now each thread sets the ayanamsa before its first calculation, and a
 test checks that several threads give the same answers as one.
 
+### Round 3: fine-tuning data aimed at the remaining mistakes
+
+While the GPU rental waited, the round-2 model's 35 failures on the
+hand-written questions were sorted into six kinds, and the conversation
+generator was extended for each ([round3.py](telugu_llm/agent/round3.py)).
+Round 2's fixed sentences were too few, so round 3 builds questions from
+parts that combine:
+
+| Mistake (round 2) | Example | Round 3 adds |
+|---|---|---|
+| Answers questions it should decline | "When is Diwali next year?" -> tool call for a Sunday | festivals, "next pournami", date ranges, muhurthams for events, "is X a good day to ...", horoscopes |
+| Calls the tool for chit-chat | "ok thanks bye" -> Durmuhurtham | thanks and goodbyes; off-topic questions that say "today" |
+| Swaps an unknown town for a known one | Ongole -> Hyderabad | 40 more towns the tool does not have |
+| Reads a number as a date | "10 gantalaki interview" -> 10 March | a clause with a distracting number before or after the question |
+| Answers one of two things asked | "rahukalam yamagandam cheppandi" | two items side by side without "and"; the city in a clause ("I'm in Guntur, ... there") |
+| Typos, short forms | "rehu kalam", "Sunrise in Chennai today", "repati panchangam" | a misspelled word in 8% of questions; noun-phrase questions; "repati", "this evening" |
+
+Two thirds of the data is still round 2. The Stage 5 questions are the
+test, so none is taught: generated questions identical to one are
+dropped (14 of 45,000), and the test's own festivals (Ugadi, Diwali,
+ekadashi, amavasya), towns (Ongole, Nalgonda, New York, Sydney) and
+phrases are left out of the parts; a test checks this.
+
+Fine-tuned like round 2 (from the pretrained 44M model, 1 epoch, learning
+rate 1e-4, with pretraining-text replay), 15 minutes on the laptop:
+
+| Hand-written questions | Round 2 | Round 3 |
+|---|---:|---:|
+| Correct answer (119 with an answer) | 82% | 82% |
+| Declined when it should (16) | 44% | **69%** |
+| No tool for chit-chat (18) | 50% | **100%** |
+| Right language | 98% | 100% |
+| All 145 handled right | 110 (76%) | **118 (81%)** |
+| Validation, seen / unseen phrasings | 96% / 94% | 95% / 92% |
+
+Loss on ordinary text is unchanged (Telugu web text 3.56 vs 3.56), so
+nothing was forgotten. Still wrong: towns it has never heard of (Ongole
+became Hyderabad, Nalgonda became Khammam) and two unsupported questions
+(Ugadi, naming a baby); telling a town on the list from one that is not
+may need the bigger model. The full comparison is in
+[artifacts/eval/report.md](artifacts/eval/report.md).
+
+```powershell
+python -m telugu_llm.agent.round3   # -> data/sft3 (2 min)
+python -m telugu_llm.agent.finetune --data data/sft3 --replay 1 --lr 1e-4 --epochs 1 --out checkpoints/sft3-small   # 15 min
+python -m telugu_llm.eval.run --models "round 3"
+```
+
+The chat and the server's fallback checkpoint now use round 3. The
+published Hugging Face model and the release bundle are still round 2.
+
 ## Project layout
 
 ```
@@ -1026,6 +1077,7 @@ tests/
   test_serve.py        API routes, streaming, bad requests, Telugu text pieces
   test_export_hf.py    Hugging Face version: same logits, same chat tokens
   test_stage7.py       capped mix, per-file cleaning, parallel tokenizing, backup
+  test_round3.py       round-3 data: shapes, tool calls, no test question taught
 data/                  downloaded and cleaned text (not in Git)
 release/               Stage 6 release bundle (not in Git)
 ```
