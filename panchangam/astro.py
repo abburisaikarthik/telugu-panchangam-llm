@@ -15,12 +15,25 @@ Conventions used (same as most published Telugu panchangams):
 
 from __future__ import annotations
 
+import threading
 from datetime import datetime, timedelta, timezone
 from typing import Callable
 
 import swisseph as swe
 
+# Swiss Ephemeris keeps its settings per thread: the ayanamsa set here, at
+# import, applies only to the importing thread. Every other thread (say, a
+# web server's request thread) would silently get the library default, not
+# Lahiri, and wrong nakshatra and yoga times. So each thread sets it before
+# its first sidereal calculation (_sidereal).
 swe.set_sid_mode(swe.SIDM_LAHIRI)
+_thread = threading.local()
+
+
+def _sidereal() -> None:
+    if not getattr(_thread, "lahiri", False):
+        swe.set_sid_mode(swe.SIDM_LAHIRI)
+        _thread.lahiri = True
 
 _FLAGS = swe.FLG_MOSEPH | swe.FLG_SIDEREAL | swe.FLG_SPEED
 _FLAGS_TROPICAL = swe.FLG_MOSEPH | swe.FLG_SPEED
@@ -53,11 +66,13 @@ def jd_to_datetime(jd: float, tz: timezone) -> datetime:
 
 def sun_longitude(jd: float) -> float:
     """Sidereal (Lahiri) ecliptic longitude of the Sun, degrees 0..360."""
+    _sidereal()
     return swe.calc_ut(jd, swe.SUN, _FLAGS)[0][0] % 360.0
 
 
 def moon_longitude(jd: float) -> float:
     """Sidereal (Lahiri) ecliptic longitude of the Moon, degrees 0..360."""
+    _sidereal()
     return swe.calc_ut(jd, swe.MOON, _FLAGS)[0][0] % 360.0
 
 
@@ -76,6 +91,7 @@ def sun_plus_moon(jd: float) -> float:
 
 
 def ayanamsa(jd: float) -> float:
+    _sidereal()
     return swe.get_ayanamsa_ut(jd)
 
 

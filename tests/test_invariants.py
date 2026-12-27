@@ -78,3 +78,14 @@ def test_boundary_a_fraction_of_a_second_before_the_search_start():
         for a, b in zip(spans, spans[1:]):
             assert a.end == b.start
         assert spans[0].start <= p.sunrise < spans[-1].end
+
+
+def test_same_answer_in_any_thread():
+    # Swiss Ephemeris settings are per thread; the server answers in request
+    # threads, so a new thread (and several at once) must give the same result.
+    from concurrent.futures import ThreadPoolExecutor
+    days = [date(2026, 12, 21) + timedelta(days=i) for i in range(6)]
+    want = [compute_panchangam(d, "hyderabad").to_dict() for d in days]
+    with ThreadPoolExecutor(3) as pool:
+        got = list(pool.map(lambda d: compute_panchangam(d, "hyderabad").to_dict(), days))
+    assert got == want
