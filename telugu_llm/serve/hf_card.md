@@ -5,6 +5,8 @@ language:
   - en
 library_name: transformers
 pipeline_tag: text-generation
+base_model: saikarthikabburi/telugu-44m-base
+base_model_relation: finetune
 datasets:
   - ai4bharat/sangraha
   - wikimedia/wikipedia
@@ -28,6 +30,9 @@ tool call, a separate calculation engine works out the times, and the model
 turns the result into an answer. The engine is not part of this download; it
 is in the [GitHub project](https://github.com/abburisaikarthik/telugu-panchangam-llm).
 Without it, do not trust any time or date the model writes.
+
+It is a fine-tune of [telugu-44m-base](https://huggingface.co/saikarthikabburi/telugu-44m-base),
+the same model after pretraining only, before it learned to call the tool.
 
 ## Use it
 
