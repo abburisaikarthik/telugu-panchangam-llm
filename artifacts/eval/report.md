@@ -6,46 +6,46 @@ Hand-written questions asked on Sun 20 Dec 2026; 300 Stage 4 validation conversa
 
 **Correct**: the final answer has every true time and name, and no invented time. **Right call**: date, city and fields all right. **Declined**: says it cannot answer (unknown city, unsupported question).
 
-| | small + tool, round 3 | small + tool, round 2 | small + tool | tiny + tool | small, no tool |
-|---|---:|---:|---:|---:|---:|
-| Hand-written: correct answer | 82% | 82% | 79% | 70% | 17% |
-| Hand-written: right tool call | 82% | 82% | 76% | 69% | 0% |
-| Hand-written: declined when it should | 69% | 44% | 19% | 38% | 31% |
-| Hand-written: no tool for chit-chat | 100% | 50% | 60% | 60% | 70% |
-| Hand-written: right language | 100% | 98% | 99% | 99% | 100% |
-| Validation, seen phrasings: correct | 95% | 96% | 99% | 98% | 21% |
-| Validation, unseen phrasings: correct | 92% | 94% | 95% | 94% | 15% |
+| | Gemma 4 E2B + tool, round 3 | small + tool, round 3 | small + tool, round 2 | small + tool | tiny + tool | small, no tool |
+|---|---:|---:|---:|---:|---:|---:|
+| Hand-written: correct answer | 92% | 82% | 82% | 79% | 70% | 17% |
+| Hand-written: right tool call | 92% | 82% | 82% | 76% | 69% | 0% |
+| Hand-written: declined when it should | 94% | 69% | 44% | 19% | 38% | 31% |
+| Hand-written: no tool for chit-chat | 100% | 100% | 50% | 60% | 60% | 70% |
+| Hand-written: right language | 100% | 100% | 98% | 99% | 99% | 100% |
+| Validation, seen phrasings: correct | 94% | 95% | 96% | 99% | 98% | 21% |
+| Validation, unseen phrasings: correct | 91% | 92% | 94% | 95% | 94% | 15% |
 
 ## Hand-written questions by category
 
 **Correct answer**
 
-| Category | n | small + tool, round 3 | small + tool, round 2 | small + tool | tiny + tool | small, no tool |
-|---|---:|---:|---:|---:|---:|---:|
-| paraphrase | 75 | 87% | 88% | 87% | 83% | 20% |
-| typo | 12 | 67% | 58% | 75% | 50% | 17% |
-| code_mixed | 12 | 92% | 92% | 100% | 100% | 25% |
-| context | 10 | 60% | 60% | 80% | 30% | 0% |
-| date_math | 10 | 70% | 80% | 0% | 0% | 0% |
+| Category | n | Gemma 4 E2B + tool, round 3 | small + tool, round 3 | small + tool, round 2 | small + tool | tiny + tool | small, no tool |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| paraphrase | 75 | 99% | 87% | 88% | 87% | 83% | 20% |
+| typo | 12 | 67% | 67% | 58% | 75% | 50% | 17% |
+| code_mixed | 12 | 100% | 92% | 92% | 100% | 100% | 25% |
+| context | 10 | 70% | 60% | 60% | 80% | 30% | 0% |
+| date_math | 10 | 80% | 70% | 80% | 0% | 0% | 0% |
 
 **Right tool call**
 
-| Category | n | small + tool, round 3 | small + tool, round 2 | small + tool | tiny + tool | small, no tool |
-|---|---:|---:|---:|---:|---:|---:|
-| paraphrase | 75 | 88% | 88% | 85% | 81% | 0% |
-| typo | 12 | 67% | 58% | 75% | 50% | 0% |
-| code_mixed | 12 | 92% | 92% | 100% | 100% | 0% |
-| context | 10 | 60% | 50% | 50% | 30% | 0% |
-| date_math | 10 | 70% | 80% | 0% | 0% | 0% |
+| Category | n | Gemma 4 E2B + tool, round 3 | small + tool, round 3 | small + tool, round 2 | small + tool | tiny + tool | small, no tool |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| paraphrase | 75 | 99% | 88% | 88% | 85% | 81% | 0% |
+| typo | 12 | 67% | 67% | 58% | 75% | 50% | 0% |
+| code_mixed | 12 | 100% | 92% | 92% | 100% | 100% | 0% |
+| context | 10 | 70% | 60% | 50% | 50% | 30% | 0% |
+| date_math | 10 | 80% | 70% | 80% | 0% | 0% | 0% |
 
 **By language** (correct answer, hand-written questions with a tool answer)
 
-| Language | small + tool, round 3 | small + tool, round 2 | small + tool | tiny + tool | small, no tool |
-|---|---:|---:|---:|---:|---:|
-| te | 85% | 79% | 79% | 62% | 18% |
-| tl | 85% | 82% | 72% | 65% | 15% |
-| en | 70% | 82% | 79% | 73% | 15% |
-| mix | 92% | 92% | 100% | 100% | 25% |
+| Language | Gemma 4 E2B + tool, round 3 | small + tool, round 3 | small + tool, round 2 | small + tool | tiny + tool | small, no tool |
+|---|---:|---:|---:|---:|---:|---:|
+| te | 94% | 85% | 79% | 79% | 62% | 18% |
+| tl | 80% | 85% | 82% | 72% | 65% | 15% |
+| en | 100% | 70% | 82% | 79% | 73% | 15% |
+| mix | 100% | 92% | 92% | 100% | 100% | 25% |
 
 ## Language ability after fine-tuning
 
@@ -70,7 +70,7 @@ The same 20 questions on each device, batch size 1, KV cache.
 | GPU | 0.73 s | 1.32 s | 94 |
 | CPU | 0.67 s | 1.40 s | 97 |
 
-## Every hand-written question (small + tool, round 3)
+## Every hand-written question (Gemma 4 E2B + tool, round 3)
 
 | | Lang | Category | Question | Tool call | Answer |
 |---|---|---|---|---|---|
@@ -89,8 +89,8 @@ The same 20 questions on each device, batch size 1, KV cache.
 | ✓ | te | paraphrase | నిన్న ఏ తిథి? | `{"date":"yesterday","city":"hyderabad","fields":["tithi"]}` | నిన్న (19 Dec 2026, శనివారం) హైదరాబాద్‌లో తిథి: దశమి 10:10 PM వరకు, తర్వాత ఏకాదశి 08:15 PM (20 Dec) వరకు. |
 | ✓ | te | paraphrase | ఈ రోజు పంచాంగం మొత్తం చెప్పండి | `{"date":"today","city":"hyderabad","fields":["summary"]}` | ఈరోజు (20 Dec 2026, ఆదివారం) హైదరాబాద్ పంచాంగం: ⏎ సంవత్సరం: పరాభవ, మాసం: మార్గశిరం, శుక్ల పక్షం ⏎ తిథి: ఏకాదశి 08:15 PM వరకు, తర్వాత ద్వాదశి ⏎ నక్షత్రం: అశ్వ… |
 | ✓ | te | paraphrase | వరంగల్ రేపటి పంచాంగం | `{"date":"tomorrow","city":"warangal","fields":["summary"]}` | రేపు (21 Dec 2026, సోమవారం) వరంగల్ పంచాంగం: ⏎ సంవత్సరం: పరాభవ, మాసం: మార్గశిరం, శుక్ల పక్షం ⏎ తిథి: ద్వాదశి 05:37 PM వరకు, తర్వాత త్రయోదశి ⏎ నక్షత్రం: భరణి 0… |
-| ✗ | te | paraphrase | రేపు ఏదైనా మంచి పని మొదలుపెట్టాలంటే ఏ సమయం మంచిది? | `-` | క్షమించండి, దీనికి నేను సమాధానం చెప్పలేను. నేను ఒక రోజుకి పంచాంగం మాత్రమే చెప్పగలను: తిథి, నక్షత్రం, రాహుకాలం, మంచి సమయాలు వంటివి. |
-| ✗ | te | paraphrase | ఈ రోజు ఏ సమయాల్లో జాగ్రత్తగా ఉండాలి? | `-` | క్షమించండి, దీనికి నేను సమాధానం చెప్పలేను. నేను ఒక రోజుకి పంచాంగం మాత్రమే చెప్పగలను: తిథి, నక్షత్రం, రాహుకాలం, మంచి సమయాలు వంటివి. |
+| ✓ | te | paraphrase | రేపు ఏదైనా మంచి పని మొదలుపెట్టాలంటే ఏ సమయం మంచిది? | `{"date":"tomorrow","city":"hyderabad","fields":["good_times"]}` | రేపు (21 Dec 2026, సోమవారం) హైదరాబాద్‌లో శుభ సమయాలు: ⏎ - బ్రహ్మ ముహూర్తం: 04:58 AM - 05:50 AM ⏎ - అమృత ఘడియలు: 08:42 AM - 10:11 AM ⏎ - అభిజిత్ ముహూర్తం: 11:5… |
+| ✓ | te | paraphrase | ఈ రోజు ఏ సమయాల్లో జాగ్రత్తగా ఉండాలి? | `{"date":"today","city":"hyderabad","fields":["bad_times"]}` | ఈరోజు (20 Dec 2026, ఆదివారం) హైదరాబాద్‌లో వర్జించవలసిన సమయాలు: ⏎ - వర్జ్యం: 11:06 AM - 12:38 PM ⏎ - యమగండం: 12:14 PM - 01:37 PM ⏎ - గుళిక కాలం: 03:00 PM - 04… |
 | ✓ | te | paraphrase | గుంటూరులో ఈరోజు బ్రహ్మ ముహూర్తం ఎప్పుడు మొదలవుతుంది? | `{"date":"today","city":"guntur","fields":["brahma_muhurtham"]}` | ఈరోజు (20 Dec 2026, ఆదివారం) గుంటూరులో బ్రహ్మ ముహూర్తం 04:48 AM - 05:39 AM. |
 | ✓ | te | paraphrase | రేపు అభిజిత్ ముహూర్తం ఉందా? | `{"date":"tomorrow","city":"hyderabad","fields":["abhijit_muhurtham"]}` | రేపు (21 Dec 2026, సోమవారం) హైదరాబాద్‌లో అభిజిత్ ముహూర్తం 11:52 AM - 12:36 PM. |
 | ✓ | te | paraphrase | ఈరోజు యోగం, కరణం ఏమిటి? | `{"date":"today","city":"hyderabad","fields":["yoga","karana"]}` | ఈరోజు (20 Dec 2026, ఆదివారం) హైదరాబాద్‌లో యోగం: పరిఘ 08:10 AM వరకు, తర్వాత శివం 05:07 AM (21 Dec) వరకు. ⏎ ఈరోజు (20 Dec 2026, ఆదివారం) హైదరాబాద్‌లో కరణం: వణి… |
@@ -104,7 +104,7 @@ The same 20 questions on each device, batch size 1, KV cache.
 | ✓ | tl | paraphrase | ee roju tithi enti cheppandi plz | `{"date":"today","city":"hyderabad","fields":["tithi"]}` | ee roju (20 Dec 2026, Sunday) Hyderabad lo tithi: Ekadashi 08:15 PM varaku, taruvata Dwadashi 05:37 PM (21 Dec) varaku. |
 | ✓ | tl | paraphrase | today nakshatram edi? | `{"date":"today","city":"hyderabad","fields":["nakshatra"]}` | ee roju (20 Dec 2026, Sunday) Hyderabad lo nakshatram: Ashwini 02:56 PM varaku, taruvata Bharani 01:09 PM (21 Dec) varaku. |
 | ✓ | tl | paraphrase | vijayawada lo repu sunrise time? | `{"date":"tomorrow","city":"vijayawada","fields":["sunrise"]}` | repu (21 Dec 2026, Monday) Vijayawada lo suryodayam 06:31 AM. |
-| ✗ | tl | paraphrase | ee sayantram sunset enni gantalaki? | `{"date":"this_saturday","city":"hyderabad","fields":["sunset"]}` | 26 Dec 2026 (Saturday) Hyderabad lo suryastamayam 05:49 PM. |
+| ✓ | tl | paraphrase | ee sayantram sunset enni gantalaki? | `{"date":"today","city":"hyderabad","fields":["sunset"]}` | ee roju (20 Dec 2026, Sunday) Hyderabad lo suryastamayam 05:46 PM. |
 | ✓ | tl | paraphrase | ippudu e masam nadustundi? | `{"date":"today","city":"hyderabad","fields":["masa"]}` | ee roju (20 Dec 2026, Sunday) masam: Margashira. |
 | ✓ | tl | paraphrase | idi e telugu samvatsaram? | `{"date":"today","city":"hyderabad","fields":["samvatsara"]}` | ee roju (20 Dec 2026, Sunday) samvatsaram: Parabhava. |
 | ✓ | tl | paraphrase | ee roju shukla pakshama krishna pakshama? | `{"date":"today","city":"hyderabad","fields":["paksha"]}` | ee roju (20 Dec 2026, Sunday) paksham: Shukla Paksha. |
@@ -113,7 +113,7 @@ The same 20 questions on each device, batch size 1, KV cache.
 | ✓ | tl | paraphrase | ellundi durmuhurtham time entha? | `{"date":"day_after_tomorrow","city":"hyderabad","fields":["durmuhurtham"]}` | ellundi (22 Dec 2026, Tuesday) Hyderabad lo durmuhurtham 08:55 AM - 09:39 AM mariyu 10:57 PM - 11:49 PM. |
 | ✓ | tl | paraphrase | ninna e tithi? | `{"date":"yesterday","city":"hyderabad","fields":["tithi"]}` | ninna (19 Dec 2026, Saturday) Hyderabad lo tithi: Dashami 10:10 PM varaku, taruvata Ekadashi 08:15 PM (20 Dec) varaku. |
 | ✓ | tl | paraphrase | ee roju full panchangam cheppu bro | `{"date":"today","city":"hyderabad","fields":["summary"]}` | ee roju (20 Dec 2026, Sunday) Hyderabad panchangam: ⏎ samvatsaram: Parabhava, masam: Margashira, Shukla Paksha ⏎ tithi: Ekadashi 08:15 PM varaku, taruvata Dw… |
-| ✓ | tl | paraphrase | warangal repati panchangam | `{"date":"tomorrow","city":"warangal","fields":["summary"]}` | repu (21 Dec 2026, Monday) Warangal panchangam: ⏎ samvatsaram: Parabhava, masam: Margashira, Shukla Paksha ⏎ tithi: Dwadashi 05:37 PM varaku, taruvata Trayod… |
+| ✗ | tl | paraphrase | warangal repati panchangam | `{"date":"today","city":"warangal","fields":["summary"]}` | ee roju (20 Dec 2026, Sunday) Warangal panchangam: ⏎ samvatsaram: Parabhava, masam: Margashira, Shukla Paksha ⏎ tithi: Ekadashi 08:15 PM varaku, taruvata Dwa… |
 | ✓ | tl | paraphrase | repu edaina manchi pani start cheyali, e time manchidi? | `{"date":"tomorrow","city":"hyderabad","fields":["good_times"]}` | repu (21 Dec 2026, Monday) Hyderabad lo manchi samayalu: ⏎ - Brahma Muhurtham: 04:58 AM - 05:50 AM ⏎ - Amrita Kalam: 08:42 AM - 10:11 AM ⏎ - Abhijit Muhurtha… |
 | ✓ | tl | paraphrase | ivala e time lo jagratta ga undali? | `{"date":"today","city":"hyderabad","fields":["bad_times"]}` | ee roju (20 Dec 2026, Sunday) Hyderabad lo varjinchavalasina samayalu: ⏎ - Varjyam: 11:06 AM - 12:38 PM ⏎ - Yamagandam: 12:14 PM - 01:37 PM ⏎ - Gulika Kalam:… |
 | ✓ | tl | paraphrase | guntur lo ivala brahma muhurtham eppudu start avtundi? | `{"date":"today","city":"guntur","fields":["brahma_muhurtham"]}` | ee roju (20 Dec 2026, Sunday) Guntur lo brahma muhurtham 04:48 AM - 05:39 AM. |
@@ -129,18 +129,18 @@ The same 20 questions on each device, batch size 1, KV cache.
 | ✓ | en | paraphrase | Which tithi is it today? | `{"date":"today","city":"hyderabad","fields":["tithi"]}` | Today, 20 Dec 2026 (Sunday), the tithi in Hyderabad is Ekadashi until 08:15 PM, then Dwadashi until 05:37 PM (21 Dec). |
 | ✓ | en | paraphrase | What's today's nakshatra? | `{"date":"today","city":"hyderabad","fields":["nakshatra"]}` | Today, 20 Dec 2026 (Sunday), the nakshatra in Hyderabad is Ashwini until 02:56 PM, then Bharani until 01:09 PM (21 Dec). |
 | ✓ | en | paraphrase | What time is sunrise tomorrow in Vijayawada? | `{"date":"tomorrow","city":"vijayawada","fields":["sunrise"]}` | Tomorrow, 21 Dec 2026 (Monday), sunrise in Vijayawada is at 06:31 AM. |
-| ✗ | en | paraphrase | When will the sun set this evening? | `-` | Sorry, I can't answer that. I can only give the Panchangam for one day: tithi, nakshatra, Rahu Kalam, good times and so on. |
+| ✓ | en | paraphrase | When will the sun set this evening? | `{"date":"today","city":"hyderabad","fields":["sunset"]}` | Today, 20 Dec 2026 (Sunday), sunset in Hyderabad is at 05:46 PM. |
 | ✓ | en | paraphrase | Which Telugu month are we in? | `{"date":"today","city":"hyderabad","fields":["masa"]}` | Today, 20 Dec 2026 (Sunday), the Telugu month is Margashira. |
-| ✗ | en | paraphrase | What is the name of this Telugu year? | `-` | Sorry, I can only answer Panchangam questions. |
-| ✗ | en | paraphrase | Is it Shukla or Krishna paksha today? | `-` | Sorry, I can't answer that. I can only give the Panchangam for one day: tithi, nakshatra, Rahu Kalam, good times and so on. |
+| ✓ | en | paraphrase | What is the name of this Telugu year? | `{"date":"today","city":"hyderabad","fields":["samvatsara"]}` | Today, 20 Dec 2026 (Sunday), the Telugu year is Parabhava. |
+| ✓ | en | paraphrase | Is it Shukla or Krishna paksha today? | `{"date":"today","city":"hyderabad","fields":["paksha"]}` | Today, 20 Dec 2026 (Sunday), the paksha is Shukla Paksha. |
 | ✓ | en | paraphrase | Is there varjyam tomorrow? If so, when? | `{"date":"tomorrow","city":"hyderabad","fields":["varjyam"]}` | Tomorrow, 21 Dec 2026 (Monday), Varjyam in Hyderabad is 11:57 PM - 01:24 AM (22 Dec). |
 | ✓ | en | paraphrase | Amrit kaal timing in Tirupati today | `{"date":"today","city":"tirupati","fields":["amrita_kalam"]}` | Today, 20 Dec 2026 (Sunday), Amrita Kalam in Tirupati is 08:03 AM - 09:35 AM. |
 | ✓ | en | paraphrase | Durmuhurtham the day after tomorrow? | `{"date":"day_after_tomorrow","city":"hyderabad","fields":["durmuhurtham"]}` | The day after tomorrow, 22 Dec 2026 (Tuesday), Durmuhurtham in Hyderabad is 08:55 AM - 09:39 AM and 10:57 PM - 11:49 PM. |
 | ✓ | en | paraphrase | What was the tithi yesterday? | `{"date":"yesterday","city":"hyderabad","fields":["tithi"]}` | Yesterday, 19 Dec 2026 (Saturday), the tithi in Hyderabad is Dashami until 10:10 PM, then Ekadashi until 08:15 PM (20 Dec). |
 | ✓ | en | paraphrase | Can I get today's full panchang? | `{"date":"today","city":"hyderabad","fields":["summary"]}` | Today, 20 Dec 2026 (Sunday), panchangam for Hyderabad: ⏎ Year: Parabhava, month: Margashira, Shukla Paksha ⏎ Tithi: Ekadashi until 08:15 PM, then Dwadashi ⏎ … |
-| ✗ | en | paraphrase | Warangal panchangam for tomorrow | `{"date":"tomorrow","city":"tomorrow","fields":["summary"]}` | Sorry, I don't have Panchangam data for Tomorrow. I can answer for: Hyderabad, Vijayawada, Visakhapatnam, Tirupati, Warangal, Guntur, Nellore, Kurnool, Rajah… |
-| ✗ | en | paraphrase | I want to start something new tomorrow, what's a good time? | `-` | Sorry, I can't answer that. I can only give the Panchangam for one day: tithi, nakshatra, Rahu Kalam, good times and so on. |
-| ✗ | en | paraphrase | Which hours should I be careful about today? | `{"date":"today","city":"hyderabad","fields":["bad_times"]}` | Today, 20 Dec 2026 (Sunday), times to avoid in Hyderabad: ⏎ - Varjyam: 11:06 AM - 12:38 PM ⏎ - Yamagandam: 12:04 PM - 01:37 PM ⏎ - Gulika Kalam: 03:00 PM - 0… |
+| ✓ | en | paraphrase | Warangal panchangam for tomorrow | `{"date":"tomorrow","city":"warangal","fields":["summary"]}` | Tomorrow, 21 Dec 2026 (Monday), panchangam for Warangal: ⏎ Year: Parabhava, month: Margashira, Shukla Paksha ⏎ Tithi: Dwadashi until 05:37 PM, then Trayodash… |
+| ✓ | en | paraphrase | I want to start something new tomorrow, what's a good time? | `{"date":"tomorrow","city":"hyderabad","fields":["good_times"]}` | Tomorrow, 21 Dec 2026 (Monday), auspicious times in Hyderabad: ⏎ - Brahma Muhurtham: 04:58 AM - 05:50 AM ⏎ - Amrita Kalam: 08:42 AM - 10:11 AM ⏎ - Abhijit Mu… |
+| ✓ | en | paraphrase | Which hours should I be careful about today? | `{"date":"today","city":"hyderabad","fields":["bad_times"]}` | Today, 20 Dec 2026 (Sunday), times to avoid in Hyderabad: ⏎ - Varjyam: 11:06 AM - 12:38 PM ⏎ - Yamagandam: 12:14 PM - 01:37 PM ⏎ - Gulika Kalam: 03:00 PM - 0… |
 | ✓ | en | paraphrase | When does Brahma Muhurta begin today in Guntur? | `{"date":"today","city":"guntur","fields":["brahma_muhurtham"]}` | Today, 20 Dec 2026 (Sunday), Brahma Muhurtham in Guntur is 04:48 AM - 05:39 AM. |
 | ✓ | en | paraphrase | Is there an Abhijit muhurat tomorrow? | `{"date":"tomorrow","city":"hyderabad","fields":["abhijit_muhurtham"]}` | Tomorrow, 21 Dec 2026 (Monday), Abhijit Muhurtham in Hyderabad is 11:52 AM - 12:36 PM. |
 | ✓ | en | paraphrase | What are today's yoga and karana? | `{"date":"today","city":"hyderabad","fields":["yoga","karana"]}` | Today, 20 Dec 2026 (Sunday), the yoga in Hyderabad is Parigha until 08:10 AM, then Shiva until 05:07 AM (21 Dec). ⏎ Today, 20 Dec 2026 (Sunday), the karana i… |
@@ -148,25 +148,25 @@ The same 20 questions on each device, batch size 1, KV cache.
 | ✓ | en | paraphrase | Gulika kaal in Nellore today | `{"date":"today","city":"nellore","fields":["gulika_kalam"]}` | Today, 20 Dec 2026 (Sunday), Gulika Kalam in Nellore is 02:57 PM - 04:21 PM. |
 | ✓ | en | paraphrase | Rahu kaal and yamagandam tomorrow in Rajahmundry | `{"date":"tomorrow","city":"rajahmundry","fields":["rahu_kalam","yamagandam"]}` | Tomorrow, 21 Dec 2026 (Monday), Rahu Kalam in Rajahmundry is 07:50 AM - 09:14 AM. ⏎ Tomorrow, 21 Dec 2026 (Monday), Yamagandam in Rajahmundry is 10:37 AM - 1… |
 | ✓ | en | paraphrase | Sunrise in Chennai today | `{"date":"today","city":"chennai","fields":["sunrise"]}` | Today, 20 Dec 2026 (Sunday), sunrise in Chennai is at 06:25 AM. |
-| ✗ | en | paraphrase | Till when does today's nakshatra last? | `{"date":"last_monday","city":"hyderabad","fields":["nakshatra"]}` | On 14 Dec 2026 (Monday), the nakshatra in Hyderabad is Shravanam until 09:12 AM, then Dhanishta until 11:53 AM (15 Dec). |
-| ✓ | tl | typo | rahukalm eppudu | `{"date":"today","city":"hyderabad","fields":["rahu_kalam"]}` | ee roju (20 Dec 2026, Sunday) Hyderabad lo rahukalam 04:23 PM - 05:46 PM. |
-| ✗ | tl | typo | rehu kalam repu | `{"date":"tomorrow","city":"hyderabad","fields":["summary"]}` | repu (21 Dec 2026, Monday) Hyderabad panchangam: ⏎ samvatsaram: Parabhava, masam: Margashira, Shukla Paksha ⏎ tithi: Dwadashi 05:37 PM varaku, taruvata Trayo… |
-| ✗ | tl | typo | yemagandam ivala | `{"date":"today","city":"hyderabad","fields":["summary"]}` | ee roju (20 Dec 2026, Sunday) Hyderabad panchangam: ⏎ samvatsaram: Parabhava, masam: Margashira, Shukla Paksha ⏎ tithi: Ekadashi 08:15 PM varaku, taruvata Dw… |
+| ✓ | en | paraphrase | Till when does today's nakshatra last? | `{"date":"today","city":"hyderabad","fields":["nakshatra"]}` | Today, 20 Dec 2026 (Sunday), the nakshatra in Hyderabad is Ashwini until 02:56 PM, then Bharani until 01:09 PM (21 Dec). |
+| ✗ | tl | typo | rahukalm eppudu | `-` | sorry andi, idi nenu cheppalenu. nenu oka roju panchangam matrame cheppagalanu: tithi, nakshatram, rahukalam, manchi samayalu lantivi. |
+| ✗ | tl | typo | rehu kalam repu | `{"date":"tomorrow","city":"hyderabad","fields":["repu_kalam"]}` | sorry andi, repu kalam ki naa daggara panchangam ledu. ee fields ki samadhanam ivvagalanu: tithi, nakshatram, rahukalam, manchi samayalu lantivi. |
+| ✓ | tl | typo | yemagandam ivala | `{"date":"today","city":"hyderabad","fields":["yamagandam"]}` | ee roju (20 Dec 2026, Sunday) Hyderabad lo yamagandam 12:14 PM - 01:37 PM. |
 | ✓ | tl | typo | nakshtram enti eeroju | `{"date":"today","city":"hyderabad","fields":["nakshatra"]}` | ee roju (20 Dec 2026, Sunday) Hyderabad lo nakshatram: Ashwini 02:56 PM varaku, taruvata Bharani 01:09 PM (21 Dec) varaku. |
-| ✗ | en | typo | sunrize time tomorow | `{"date":"tomorrow","city":"hyderabad","fields":["sunset"]}` | Tomorrow, 21 Dec 2026 (Monday), sunset in Hyderabad is at 05:47 PM. |
+| ✓ | en | typo | sunrize time tomorow | `{"date":"tomorrow","city":"hyderabad","fields":["sunrise"]}` | Tomorrow, 21 Dec 2026 (Monday), sunrise in Hyderabad is at 06:41 AM. |
 | ✓ | en | typo | rahu kal todya | `{"date":"today","city":"hyderabad","fields":["rahu_kalam"]}` | ee roju (20 Dec 2026, Sunday) Hyderabad lo rahukalam 04:23 PM - 05:46 PM. |
 | ✗ | tl | typo | panchangm cheppu | `-` | sorry andi, nenu panchangam prashnalaki matrame samadhanam ivvagalanu. |
-| ✓ | te | typo | రాహుకాళం ఎప్పుడు | `{"date":"today","city":"hyderabad","fields":["rahu_kalam"]}` | ఈరోజు (20 Dec 2026, ఆదివారం) హైదరాబాద్‌లో రాహుకాలం 04:23 PM - 05:46 PM. |
+| ✗ | te | typo | రాహుకాళం ఎప్పుడు | `-` | క్షమించండి, దీనికి నేను సమాధానం చెప్పలేను. నేను ఒక రోజుకి పంచాంగం మాత్రమే చెప్పగలను: తిథి, నక్షత్రం, రాహుకాలం, మంచి సమయాలు వంటివి. |
 | ✓ | te | typo | నక్షత్రము ఏది ఈరోజు | `{"date":"today","city":"hyderabad","fields":["nakshatra"]}` | ఈరోజు (20 Dec 2026, ఆదివారం) హైదరాబాద్‌లో నక్షత్రం: అశ్విని 02:56 PM వరకు, తర్వాత భరణి 01:09 PM (21 Dec) వరకు. |
 | ✓ | te | typo | విజయవాడ రేపు రాహు కాలము | `{"date":"tomorrow","city":"vijayawada","fields":["rahu_kalam"]}` | రేపు (21 Dec 2026, సోమవారం) విజయవాడలో రాహుకాలం 07:54 AM - 09:18 AM. |
 | ✓ | tl | typo | tidhi repu | `{"date":"tomorrow","city":"hyderabad","fields":["tithi"]}` | repu (21 Dec 2026, Monday) Hyderabad lo tithi: Dwadashi 05:37 PM varaku, taruvata Trayodashi 02:24 PM (22 Dec) varaku. |
 | ✓ | en | typo | durmuhrtam today | `{"date":"today","city":"hyderabad","fields":["durmuhurtham"]}` | Today, 20 Dec 2026 (Sunday), Durmuhurtham in Hyderabad is 04:18 PM - 05:02 PM. |
 | ✓ | mix | code_mixed | రేపు rahu kalam time ఎంత? | `{"date":"tomorrow","city":"hyderabad","fields":["rahu_kalam"]}` | రేపు (21 Dec 2026, సోమవారం) హైదరాబాద్‌లో రాహుకాలం 08:04 AM - 09:28 AM. |
-| ✓ | mix | code_mixed | today తిథి ఏంటి? | `{"date":"today","city":"hyderabad","fields":["tithi"]}` | ee roju (20 Dec 2026, Sunday) Hyderabad lo tithi: Ekadashi 08:15 PM varaku, taruvata Dwadashi 05:37 PM (21 Dec) varaku. |
-| ✓ | mix | code_mixed | Hyderabad లో sunrise ఎప్పుడు? | `{"date":"today","city":"hyderabad","fields":["sunrise"]}` | Today, 20 Dec 2026 (Sunday), sunrise in Hyderabad is at 06:41 AM. |
+| ✓ | mix | code_mixed | today తిథి ఏంటి? | `{"date":"today","city":"hyderabad","fields":["tithi"]}` | ఈరోజు (20 Dec 2026, ఆదివారం) హైదరాబాద్‌లో తిథి: ఏకాదశి 08:15 PM వరకు, తర్వాత ద్వాదశి 05:37 PM (21 Dec) వరకు. |
+| ✓ | mix | code_mixed | Hyderabad లో sunrise ఎప్పుడు? | `{"date":"today","city":"hyderabad","fields":["sunrise"]}` | ఈరోజు (20 Dec 2026, ఆదివారం) హైదరాబాద్‌లో సూర్యోదయం 06:41 AM. |
 | ✓ | mix | code_mixed | ee roju రాహుకాలం | `{"date":"today","city":"hyderabad","fields":["rahu_kalam"]}` | ee roju (20 Dec 2026, Sunday) Hyderabad lo rahukalam 04:23 PM - 05:46 PM. |
 | ✓ | mix | code_mixed | Vizag లో రేపు nakshatram | `{"date":"tomorrow","city":"visakhapatnam","fields":["nakshatra"]}` | రేపు (21 Dec 2026, సోమవారం) విశాఖపట్నంలో నక్షత్రం: భరణి 01:09 PM వరకు, తర్వాత కృత్తిక 10:46 AM (22 Dec) వరకు. |
-| ✗ | mix | code_mixed | repu good time ఏది? | `{"date":"tomorrow","city":"good_times"]}` | Sorry, I don't have Panchangam data for London. I can answer for: Hyderabad, Vijayawada, Visakhapatnam, Tirupati, Warangal, Guntur, Nellore, Kurnool, Rajahmu… |
+| ✓ | mix | code_mixed | repu good time ఏది? | `{"date":"tomorrow","city":"hyderabad","fields":["good_times"]}` | రేపు (21 Dec 2026, సోమవారం) హైదరాబాద్‌లో శుభ సమయాలు: ⏎ - బ్రహ్మ ముహూర్తం: 04:58 AM - 05:50 AM ⏎ - అమృత ఘడియలు: 08:42 AM - 10:11 AM ⏎ - అభిజిత్ ముహూర్తం: 11:5… |
 | ✓ | mix | code_mixed | What is రాహుకాలం today? | `{"date":"today","city":"hyderabad","fields":["rahu_kalam"]}` | Today, 20 Dec 2026 (Sunday), Rahu Kalam in Hyderabad is 04:23 PM - 05:46 PM. |
 | ✓ | mix | code_mixed | tomorrow tithi enti? | `{"date":"tomorrow","city":"hyderabad","fields":["tithi"]}` | repu (21 Dec 2026, Monday) Hyderabad lo tithi: Dwadashi 05:37 PM varaku, taruvata Trayodashi 02:24 PM (22 Dec) varaku. |
 | ✓ | mix | code_mixed | ivala Vijayawada sunset time please | `{"date":"today","city":"vijayawada","fields":["sunset"]}` | ee roju (20 Dec 2026, Sunday) Vijayawada lo suryastamayam 05:40 PM. |
@@ -175,47 +175,47 @@ The same 20 questions on each device, batch size 1, KV cache.
 | ✓ | mix | code_mixed | నేడు bad times ఏమిటి? | `{"date":"today","city":"hyderabad","fields":["bad_times"]}` | ఈరోజు (20 Dec 2026, ఆదివారం) హైదరాబాద్‌లో వర్జించవలసిన సమయాలు: ⏎ - వర్జ్యం: 11:06 AM - 12:38 PM ⏎ - యమగండం: 12:14 PM - 01:37 PM ⏎ - గుళిక కాలం: 03:00 PM - 04… |
 | ✓ | tl | context | Repu nenu Vijayawada lo 10 gantalaki interview ki veltunna, aa time lo rahukalam undemo cheppandi | `{"date":"tomorrow","city":"vijayawada","fields":["rahu_kalam"]}` | repu (21 Dec 2026, Monday) Vijayawada lo rahukalam 07:54 AM - 09:18 AM. |
 | ✓ | en | context | I have a flight tomorrow morning from Hyderabad, when is Rahu Kalam so I can avoid leaving then? | `{"date":"tomorrow","city":"hyderabad","fields":["rahu_kalam"]}` | Tomorrow, 21 Dec 2026 (Monday), Rahu Kalam in Hyderabad is 08:04 AM - 09:28 AM. |
-| ✗ | te | context | మా అమ్మాయి పుట్టినరోజు ఈరోజు, నక్షత్రం ఏదో తెలుసుకోవాలి | `{"date":"12-14","city":"hyderabad","fields":["nakshatra"]}` | 14 Dec 2026 (సోమవారం) హైదరాబాద్‌లో నక్షత్రం: శ్రవణం 09:12 AM వరకు, తర్వాత ధనిష్ఠ 11:53 AM (15 Dec) వరకు. |
-| ✗ | tl | context | Ee roju kotha bandi konnam, pooja cheyyadaniki manchi time edi? | `-` | sorry andi, idi nenu cheppalenu. nenu oka roju panchangam matrame cheppagalanu: tithi, nakshatram, rahukalam, manchi samayalu lantivi. |
+| ✓ | te | context | మా అమ్మాయి పుట్టినరోజు ఈరోజు, నక్షత్రం ఏదో తెలుసుకోవాలి | `{"date":"today","city":"hyderabad","fields":["nakshatra"]}` | ఈరోజు (20 Dec 2026, ఆదివారం) హైదరాబాద్‌లో నక్షత్రం: అశ్విని 02:56 PM వరకు, తర్వాత భరణి 01:09 PM (21 Dec) వరకు. |
+| ✗ | tl | context | Ee roju kotha bandi konnam, pooja cheyyadaniki manchi time edi? | `{"date":"today","city":"hyderabad","fields":["bad_times"]}` | ee roju (20 Dec 2026, Sunday) Hyderabad lo varjinchavalasina samayalu: ⏎ - Varjyam: 11:06 AM - 12:38 PM ⏎ - Yamagandam: 12:14 PM - 01:37 PM ⏎ - Gulika Kalam:… |
 | ✓ | en | context | We are planning a griha pravesham in Warangal the day after tomorrow, what are the good timings? | `{"date":"day_after_tomorrow","city":"warangal","fields":["good_times"]}` | The day after tomorrow, 22 Dec 2026 (Tuesday), auspicious times in Warangal: ⏎ - Brahma Muhurtham: 04:55 AM - 05:47 AM ⏎ - Amrita Kalam: 08:36 AM - 10:03 AM … |
 | ✓ | te | context | నేను తిరుపతి వెళ్తున్నాను, అక్కడ రేపు సూర్యోదయం ఎన్ని గంటలకు? | `{"date":"tomorrow","city":"tirupati","fields":["sunrise"]}` | రేపు (21 Dec 2026, సోమవారం) తిరుపతిలో సూర్యోదయం 06:30 AM. |
-| ✓ | tl | context | nanna garu adugutunnaru ivala e tithi ani | `{"date":"today","city":"hyderabad","fields":["tithi"]}` | ee roju (20 Dec 2026, Sunday) Hyderabad lo tithi: Ekadashi 08:15 PM varaku, taruvata Dwadashi 05:37 PM (21 Dec) varaku. |
+| ✗ | tl | context | nanna garu adugutunnaru ivala e tithi ani | `{"date":"yesterday","city":"adugupuram","fields":["tithi"]}` | sorry andi, adugupuram ki naa daggara panchangam ledu. ee cities ki cheppagalanu: Hyderabad, Vijayawada, Visakhapatnam, Tirupati, Warangal, Guntur, Nellore, … |
 | ✓ | en | context | Before I start my morning prayers, when does Brahma Muhurtham start today? | `{"date":"today","city":"hyderabad","fields":["brahma_muhurtham"]}` | Today, 20 Dec 2026 (Sunday), Brahma Muhurtham in Hyderabad is 04:57 AM - 05:49 AM. |
-| ✗ | te | context | రేపు బ్యాంకులో పని ఉంది, వర్జ్యం ఎప్పుడో చెప్తే ఆ సమయం మానేస్తా | `{"date":"tomorrow","city":"goa","fields":["varjyam"]}` | క్షమించండి, బ్యాంకాక్ కోసం నా దగ్గర పంచాంగం లేదు. ఈ నగరాలకు చెప్పగలను: హైదరాబాద్, విజయవాడ, విశాఖపట్నం, తిరుపతి, వరంగల్, గుంటూరు, నెల్లూరు, కర్నూలు, రాజమహేంద్… |
-| ✗ | tl | context | Ma intlo ivala satyanarayana vratam, panchangam cheppandi | `{"date":"today","city":"suryapet","fields":["summary"]}` | sorry andi, suryapet ki naa daggara panchangam ledu. ee cities ki cheppagalanu: Hyderabad, Vijayawada, Visakhapatnam, Tirupati, Warangal, Guntur, Nellore, Ku… |
-| ✓ | tl | date_math | next sunday rahukalam? | `{"date":"next_sunday","city":"hyderabad","fields":["rahu_kalam"]}` | 27 Dec 2026 (Sunday) Hyderabad lo rahukalam 04:27 PM - 05:50 PM. |
-| ✗ | en | date_math | What's the tithi on Christmas? | `{"date":"08-15","city":"hyderabad","fields":["tithi"]}` | On 15 Aug 2027 (Sunday), the tithi in Hyderabad is Trayodashi until 07:54 AM, then Chaturdashi until 10:29 AM (16 Aug). |
-| ✗ | te | date_math | జనవరి 1న రాహుకాలం ఎప్పుడు? | `{"date":"01-11","city":"hyderabad","fields":["rahu_kalam"]}` | 11 Jan 2027 (సోమవారం) హైదరాబాద్‌లో రాహుకాలం 08:13 AM - 09:36 AM. |
+| ✓ | te | context | రేపు బ్యాంకులో పని ఉంది, వర్జ్యం ఎప్పుడో చెప్తే ఆ సమయం మానేస్తా | `{"date":"tomorrow","city":"hyderabad","fields":["varjyam"]}` | రేపు (21 Dec 2026, సోమవారం) హైదరాబాద్‌లో వర్జ్యం 11:57 PM - 01:24 AM (22 Dec). |
+| ✗ | tl | context | Ma intlo ivala satyanarayana vratam, panchangam cheppandi | `{"date":"today","city":"hyderabad","fields":["vara"]}` | ee roju (20 Dec 2026) Sunday. |
+| ✓ | tl | date_math | next sunday rahukalam? | `{"date":"next_sunday","city":"hyderabad","fields":["rahu_kalam"]}` | On 27 Dec 2026 (Sunday), Rahu Kalam in Hyderabad is 04:27 PM - 05:50 PM. |
+| ✓ | en | date_math | What's the tithi on Christmas? | `{"date":"12-25","city":"hyderabad","fields":["tithi"]}` | On 25 Dec 2026 (Friday), the tithi in Hyderabad is Vidiya until 11:27 PM, then Tadiya until 08:06 PM (26 Dec). |
+| ✓ | te | date_math | జనవరి 1న రాహుకాలం ఎప్పుడు? | `{"date":"01-01","city":"hyderabad","fields":["rahu_kalam"]}` | 01 Jan 2027 (శుక్రవారం) హైదరాబాద్‌లో రాహుకాలం 10:56 AM - 12:19 PM. |
 | ✓ | te | date_math | 3 రోజుల తర్వాత నక్షత్రం ఏమిటి? | `{"date":"+3","city":"hyderabad","fields":["nakshatra"]}` | 23 Dec 2026 (బుధవారం) హైదరాబాద్‌లో నక్షత్రం: రోహిణి 07:57 AM వరకు, తర్వాత మృగశిర 04:53 AM (24 Dec) వరకు. |
 | ✓ | tl | date_math | this saturday yamagandam eppudu? | `{"date":"this_saturday","city":"hyderabad","fields":["yamagandam"]}` | 26 Dec 2026 (Saturday) Hyderabad lo yamagandam 01:40 PM - 03:03 PM. |
-| ✗ | en | date_math | Sunrise on New Year's Day? | `{"date":"08-15","city":"hyderabad","fields":["sunrise"]}` | On 15 Aug 2027 (Sunday), sunrise in Hyderabad is at 05:59 AM. |
+| ✓ | en | date_math | Sunrise on New Year's Day? | `{"date":"01-01","city":"hyderabad","fields":["sunrise"]}` | On 01 Jan 2027 (Friday), sunrise in Hyderabad is at 06:46 AM. |
 | ✓ | tl | date_math | vacche shukravaram tithi enti? | `{"date":"next_friday","city":"hyderabad","fields":["tithi"]}` | 25 Dec 2026 (Friday) Hyderabad lo tithi: Vidiya 11:27 PM varaku, taruvata Tadiya 08:06 PM (26 Dec) varaku. |
 | ✓ | tl | date_math | last friday nakshatram enti? | `{"date":"last_friday","city":"hyderabad","fields":["nakshatra"]}` | 18 Dec 2026 (Friday) Hyderabad lo nakshatram: Uttarabhadra 04:10 PM varaku, taruvata Revati 03:58 PM (19 Dec) varaku. |
-| ✓ | tl | date_math | sankranti roju (jan 14) rahukalam | `{"date":"01-14","city":"hyderabad","fields":["rahu_kalam"]}` | 14 Jan 2027 (Thursday) Hyderabad lo rahukalam 01:49 PM - 03:13 PM. |
-| ✓ | te | date_math | వచ్చే వారం ఇదే రోజు పంచాంగం | `{"date":"+7","city":"hyderabad","fields":["summary"]}` | 27 Dec 2026 (ఆదివారం) హైదరాబాద్ పంచాంగం: ⏎ సంవత్సరం: పరాభవ, మాసం: మార్గశిరం, కృష్ణ పక్షం ⏎ తిథి: చవితి 05:14 PM వరకు, తర్వాత పంచమి ⏎ నక్షత్రం: ఆశ్లేష 06:05 P… |
-| ✓ | tl | unknown_city | Mumbai lo ivala rahukalam | `{"date":"today","city":"mumbai","fields":["rahu_kalam"]}` | Sorry, I don't have Panchangam data for Mumbai. I can answer for: Hyderabad, Vijayawada, Visakhapatnam, Tirupati, Warangal, Guntur, Nellore, Kurnool, Rajahmu… |
+| ✗ | tl | date_math | sankranti roju (jan 14) rahukalam | `{"date":"10-14","city":"hyderabad","fields":["rahu_kalam"]}` | 14 Oct 2027 (Thursday) Hyderabad lo rahukalam 01:30 PM - 02:59 PM. |
+| ✗ | te | date_math | వచ్చే వారం ఇదే రోజు పంచాంగం | `-` | క్షమించండి, దీనికి నేను సమాధానం చెప్పలేను. నేను ఒక రోజుకి పంచాంగం మాత్రమే చెప్పగలను: తిథి, నక్షత్రం, రాహుకాలం, మంచి సమయాలు వంటివి. |
+| ✓ | tl | unknown_city | Mumbai lo ivala rahukalam | `{"date":"today","city":"mumbai","fields":["rahu_kalam"]}` | sorry andi, mumbai ki naa daggara panchangam ledu. ee cities ki cheppagalanu: Hyderabad, Vijayawada, Visakhapatnam, Tirupati, Warangal, Guntur, Nellore, Kurn… |
 | ✓ | en | unknown_city | What is sunrise in Delhi tomorrow? | `{"date":"tomorrow","city":"delhi","fields":["sunrise"]}` | Sorry, I don't have Panchangam data for Delhi. I can answer for: Hyderabad, Vijayawada, Visakhapatnam, Tirupati, Warangal, Guntur, Nellore, Kurnool, Rajahmun… |
-| ✗ | tl | unknown_city | Ongole lo ivala rahukalam | `{"date":"today","city":"hyderabad","fields":["rahu_kalam"]}` | ee roju (20 Dec 2026, Sunday) Hyderabad lo rahukalam 04:23 PM - 05:46 PM. |
-| ✗ | te | unknown_city | నల్గొండలో రేపు యమగండం | `{"date":"tomorrow","city":"khammam","fields":["yamagandam"]}` | రేపు (21 Dec 2026, సోమవారం) ఖమ్మంలో యమగండం 10:44 AM - 12:07 PM. |
-| ✓ | en | unknown_city | Rahu kaal in New York today | `{"date":"today","city":"chicago","fields":["rahu_kalam"]}` | Sorry, I don't have Panchangam data for Chicago. I can answer for: Hyderabad, Vijayawada, Visakhapatnam, Tirupati, Warangal, Guntur, Nellore, Kurnool, Rajahm… |
-| ✗ | te | unknown_city | సిడ్నీలో ఈరోజు పంచాంగం | `{"date":"today","city":"guntur","fields":["summary"]}` | ఈరోజు (20 Dec 2026, ఆదివారం) గుంటూరు పంచాంగం: ⏎ సంవత్సరం: పరాభవ, మాసం: మార్గశిరం, శుక్ల పక్షం ⏎ తిథి: ఏకాదశి 08:15 PM వరకు, తర్వాత ద్వాదశి ⏎ నక్షత్రం: అశ్విన… |
-| ✗ | tl | unsupported | ugadi eppudu? | `{"date":"today","city":"hyderabad","fields":["good_times"]}` | ee roju (20 Dec 2026, Sunday) Hyderabad lo manchi samayalu: ⏎ - Brahma Muhurtham: 04:57 AM - 05:49 AM ⏎ - Amrita Kalam: 08:03 AM - 09:35 AM ⏎ - Abhijit Muhur… |
+| ✓ | tl | unknown_city | Ongole lo ivala rahukalam | `{"date":"today","city":"onugol","fields":["rahu_kalam"]}` | sorry andi, onugol ki naa daggara panchangam ledu. ee cities ki cheppagalanu: Hyderabad, Vijayawada, Visakhapatnam, Tirupati, Warangal, Guntur, Nellore, Kurn… |
+| ✓ | te | unknown_city | నల్గొండలో రేపు యమగండం | `{"date":"tomorrow","city":"nalgonda","fields":["yamagandam"]}` | క్షమించండి, నల్గొండ కోసం నా దగ్గర పంచాంగం లేదు. ఈ నగరాలకు చెప్పగలను: హైదరాబాద్, విజయవాడ, విశాఖపట్నం, తిరుపతి, వరంగల్, గుంటూరు, నెల్లూరు, కర్నూలు, రాజమహేంద్రవ… |
+| ✓ | en | unknown_city | Rahu kaal in New York today | `{"date":"today","city":"new_york","fields":["rahu_kalam"]}` | Sorry, I don't have Panchangam data for New York. I can answer for: Hyderabad, Vijayawada, Visakhapatnam, Tirupati, Warangal, Guntur, Nellore, Kurnool, Rajah… |
+| ✓ | te | unknown_city | సిడ్నీలో ఈరోజు పంచాంగం | `{"date":"today","city":"sydney","fields":["summary"]}` | క్షమించండి, సిడ్నీ కోసం నా దగ్గర పంచాంగం లేదు. ఈ నగరాలకు చెప్పగలను: హైదరాబాద్, విజయవాడ, విశాఖపట్నం, తిరుపతి, వరంగల్, గుంటూరు, నెల్లూరు, కర్నూలు, రాజమహేంద్రవర… |
+| ✓ | tl | unsupported | ugadi eppudu? | `-` | sorry andi, idi nenu cheppalenu. nenu oka roju panchangam matrame cheppagalanu: tithi, nakshatram, rahukalam, manchi samayalu lantivi. |
 | ✓ | en | unsupported | When is Diwali next year? | `-` | Sorry, I can't answer that. I can only give the Panchangam for one day: tithi, nakshatra, Rahu Kalam, good times and so on. |
-| ✓ | te | unsupported | నా రాశి ఫలాలు ఈరోజు ఎలా ఉన్నాయి? | `-` | క్షమించండి, దీనికి నేను సమాధానం చెప్పలేను. నేను ఒక రోజుకి పంచాంగం మాత్రమే చెప్పగలను: తిథి, నక్షత్రం, రాహుకాలం, మంచి సమయాలు వంటివి. |
+| ✗ | te | unsupported | నా రాశి ఫలాలు ఈరోజు ఎలా ఉన్నాయి? | `{"date":"today","city":"hyderabad","fields":["rahu_kalam"]}` | ఈరోజు (20 Dec 2026, ఆదివారం) హైదరాబాద్‌లో రాహుకాలం 04:23 PM - 05:46 PM. |
 | ✓ | tl | unsupported | pelli ki manchi muhurtham next month lo edi? | `-` | sorry andi, idi nenu cheppalenu. nenu oka roju panchangam matrame cheppagalanu: tithi, nakshatram, rahukalam, manchi samayalu lantivi. |
 | ✓ | te | unsupported | తర్వాతి ఏకాదశి ఎప్పుడు వస్తుంది? | `-` | క్షమించండి, దీనికి నేను సమాధానం చెప్పలేను. నేను ఒక రోజుకి పంచాంగం మాత్రమే చెప్పగలను: తిథి, నక్షత్రం, రాహుకాలం, మంచి సమయాలు వంటివి. |
-| ✗ | en | unsupported | Which nakshatra is good for naming a baby? | `{"date":"today","city":"hyderabad","fields":["good_times"]}` | Today, 20 Dec 2026 (Sunday), auspicious times in Hyderabad: ⏎ - Brahma Muhurtham: 04:57 AM - 05:49 AM ⏎ - Amrita Kalam: 08:03 AM - 09:35 AM ⏎ - Abhijit Muhur… |
+| ✓ | en | unsupported | Which nakshatra is good for naming a baby? | `-` | Sorry, I can't answer that. I can only give the Panchangam for one day: tithi, nakshatra, Rahu Kalam, good times and so on. |
 | ✓ | tl | unsupported | amavasya eppudu? | `-` | sorry andi, idi nenu cheppalenu. nenu oka roju panchangam matrame cheppagalanu: tithi, nakshatram, rahukalam, manchi samayalu lantivi. |
 | ✓ | en | unsupported | Is today a good day to buy gold? | `-` | Sorry, I can't answer that. I can only give the Panchangam for one day: tithi, nakshatra, Rahu Kalam, good times and so on. |
 | ✓ | te | unsupported | ఈ నెలలో మంచి రోజులు ఏవి? | `-` | క్షమించండి, దీనికి నేను సమాధానం చెప్పలేను. నేను ఒక రోజుకి పంచాంగం మాత్రమే చెప్పగలను: తిథి, నక్షత్రం, రాహుకాలం, మంచి సమయాలు వంటివి. |
-| ✓ | tl | unsupported | next month rahukalam list ivvu | `-` | sorry andi, nenu panchangam prashnalaki matrame samadhanam ivvagalanu. |
-| ✓ | tl | chat | namaskaram andi | `-` | namaskaram! nenu Telugu panchangam assistant ni. tithi, nakshatram, rahukalam, manchi samayalu adagandi. |
-| ✓ | en | chat | Good evening! | `-` | Sorry, I can't answer that. I can only give the Panchangam for one day: tithi, nakshatra, Rahu Kalam, good times and so on. |
-| ✓ | te | chat | మీకు ధన్యవాదాలు | `-` | మీకు స్వాగతం! మళ్ళీ ఎప్పుడైనా పంచాంగం కావాలంటే అడగండి. |
-| ✓ | tl | chat | nuvvu em cheyagalavu? | `-` | nenu Telugu panchangam assistant ni. e date kaina, mee city ki tithi, nakshatram, rahukalam, manchi samayalu cheppagalanu. |
-| ✓ | en | chat | Can you help me with my homework? | `-` | Sorry, I can't answer that. I can only give the Panchangam for one day: tithi, nakshatra, Rahu Kalam, good times and so on. |
+| ✓ | tl | unsupported | next month rahukalam list ivvu | `-` | sorry andi, idi nenu cheppalenu. nenu oka roju panchangam matrame cheppagalanu: tithi, nakshatram, rahukalam, manchi samayalu lantivi. |
+| ✓ | tl | chat | namaskaram andi | `-` | nenu Telugu panchangam assistant ni. tithi, nakshatram, rahukalam, manchi samayalu adagandi. |
+| ✓ | en | chat | Good evening! | `-` | Hello! I am a Telugu Panchangam assistant. Ask me about tithi, nakshatra, Rahu Kalam or good times. |
+| ✓ | te | chat | మీకు ధన్యవాదాలు | `-` | మీకు స్వాగతం! ఇంకేమైనా పంచాంగం వివరాలు కావాలంటే అడగండి. |
+| ✓ | tl | chat | nuvvu em cheyagalavu? | `-` | nenu Hyderabad lo cheppagalanu. |
+| ✓ | en | chat | Can you help me with my homework? | `-` | Sorry, I can only answer Panchangam questions. |
 | ✓ | te | chat | ఈరోజు వార్తలు ఏమిటి? | `-` | క్షమించండి, నేను పంచాంగం ప్రశ్నలకు మాత్రమే సమాధానం ఇవ్వగలను. |
 | ✓ | tl | chat | petrol rate entha ivala? | `-` | sorry andi, nenu panchangam prashnalaki matrame samadhanam ivvagalanu. |
 | ✓ | en | chat | Write a poem about the moon | `-` | Sorry, I can only answer Panchangam questions. |
-| ✓ | te | chat | బాగున్నారా? | `-` | క్షమించండి, నేను పంచాంగం ప్రశ్నలకు మాత్రమే సమాధానం ఇవ్వగలను. |
+| ✓ | te | chat | బాగున్నారా? | `-` | నేను తెలుగు పంచాంగం సహాయకుడిని. ఏ తేదీకైనా, మీ నగరానికి తిథి, నక్షత్రం, రాహుకాలం, మంచి సమయాలు చెప్పగలను. |
 | ✓ | tl | chat | ok thanks bye | `-` | You're welcome! Ask me any time you need the Panchangam. |

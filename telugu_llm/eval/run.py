@@ -33,6 +33,7 @@ from .scoring import (TIME_RE, declined, faithful, language_ok, score_answer, sc
 
 OUT = Path("artifacts/eval")
 MODELS = {  # name: (checkpoint, has the tool); the first is the main model
+    "Gemma 4 E2B + tool, round 3": ("checkpoints/gemma-e2b-sft3/best", True),   # a LoRA adapter folder
     "small + tool, round 3": ("checkpoints/sft3-small/best.pt", True),
     "small + tool, round 2": ("checkpoints/sft2-small/best.pt", True),
     "small + tool": ("checkpoints/sft-small/best.pt", True),
@@ -94,7 +95,11 @@ def run_answers(models: dict) -> dict:
         if not Path(ckpt).exists():
             print(f"skip {name}: {ckpt} missing")
             continue
-        agent = Agent(ckpt)
+        if Path(ckpt).is_dir():              # a LoRA adapter on Gemma 4 E2B
+            from telugu_llm.agent.gemma import GemmaAgent
+            agent = GemmaAgent(ckpt)
+        else:
+            agent = Agent(ckpt)
         rows = []
         for n, it in enumerate(items, 1):
             turn = agent.ask(it["q"], it["today"])
@@ -264,7 +269,8 @@ def main(argv=None) -> int:
     if a.only in (None, "answers"):
         saved.setdefault("answers", {}).update(run_answers(models))
     if a.only in (None, "fluency"):
-        ckpts = {n: c for n, (c, _) in models.items() if not n.startswith("tiny")}
+        ckpts = {n: c for n, (c, _) in models.items()       # our models only: same tokenizer, comparable losses
+                 if not n.startswith("tiny") and not Path(c).is_dir()}
         if not a.models:
             ckpts["small (pretrained)"] = "checkpoints/small/best.pt"
         saved.setdefault("fluency", {}).update(run_fluency(ckpts))

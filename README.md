@@ -6,6 +6,9 @@ A small Telugu language model, built from scratch, that answers Panchangam
 **Download the model:** [saikarthikabburi/telugu-panchangam-44m](https://huggingface.co/saikarthikabburi/telugu-panchangam-44m)
 on Hugging Face (84 MB, loads with `transformers`). The pretrained base model,
 before fine-tuning, is [saikarthikabburi/telugu-44m-base](https://huggingface.co/saikarthikabburi/telugu-44m-base).
+Google's Gemma 4 E2B fine-tuned on the same conversations answers more questions right
+(92% vs 82%): [saikarthikabburi/telugu-panchangam-gemma4-e2b](https://huggingface.co/saikarthikabburi/telugu-panchangam-gemma4-e2b)
+(5.8 GB, [Stage 8](#stage-8-fine-tuning-a-pretrained-model-gemma-4-e2b)).
 
 ![The chat page answering a question in Telugu, one in Tenglish and one in English, with the engine call under each answer](docs/chat-screenshot.jpg)
 
@@ -18,6 +21,7 @@ before fine-tuning, is [saikarthikabburi/telugu-44m-base](https://huggingface.co
 | 5. [Evaluation](#stage-5-evaluation): hand-written questions, baselines, fluency, speed | done |
 | 6. [Serving](#stage-6-serving): HTTP API, streaming chat page, release bundle | done |
 | 7. [The 125M model on a rented GPU](#stage-7-the-125m-model-on-a-rented-gpu), round-3 fine-tuning data | scripts ready; round 3 done (44M) |
+| 8. [Fine-tuning a pretrained model](#stage-8-fine-tuning-a-pretrained-model-gemma-4-e2b) (Gemma 4 E2B, trimmed vocabulary, QLoRA) | done: 92% vs 82% correct |
 
 ## Model architecture
 
@@ -1047,6 +1051,122 @@ The chat, the server, the release bundle and the
 now use round 3. In float16 it is right on the same 118 questions, and the
 Hugging Face version gives the same next token at every step.
 
+## Stage 8: Fine-tuning a pretrained model (Gemma 4 E2B)
+
+The 44M model learned Telugu from 876M tokens. A model pretrained by a lab
+on far more text should understand questions better, so the same round-3
+conversations were used to fine-tune one.
+
+### Choosing the model
+
+The candidates had to be open (no gated licence) and small enough for a
+6 GB laptop GPU. On the [IndicLLMs](https://indicllms.com) Telugu
+leaderboard, Google's [Gemma 4 E2B](https://huggingface.co/google/gemma-4-E2B)
+(Apache-2.0) is the best small model; Qwen3.5 0.8B and 2B were the
+alternatives. Its tokenizer splits our conversations into about as many
+tokens as our own 16k Telugu tokenizer (Telugu 208 vs 215 per conversation,
+English 193 vs 228, Tenglish 192 vs 223), so Telugu text is not penalised.
+
+### Fitting 5.1B parameters into 6 GB
+
+Gemma 4 E2B is 5.1B parameters, but most of them are lookup tables:
+
+| Part | Parameters | What was done |
+|---|---:|---|
+| Decoder, 35 layers | 1.90B | linear layers loaded in 4-bit (NF4), frozen; LoRA trained on top (QLoRA) |
+| Token embedding (also the output layer) | 0.40B → 0.14B | vocabulary trimmed, kept in bfloat16 |
+| Per-layer embeddings (35 × 256 per token) | 2.35B → 0.84B | vocabulary trimmed; never multiplied, only looked up, so read from the file on disk (memory-mapped) |
+| Vision and audio encoders | 0.47B | removed |
+
+**Removing layers.** The vision and audio encoders are unused for text and
+were dropped. The 20 key/value-sharing decoder layers keep key/value weights
+in the checkpoint that the model never uses; they are not loaded. The
+decoder layers themselves all stay: removing trained layers would cost
+quality that fine-tuning on 10,000 conversations cannot buy back.
+
+**Trimming the vocabulary** ([gemma_vocab.py](telugu_llm/agent/gemma_vocab.py)).
+Gemma's 262,144 tokens cover over 100 languages. Kept: every token used by
+the fine-tuning and test texts, every token seen at least twice in 110M
+characters of our corpus (Telugu web text and Wikipedia, Simple English
+Wikipedia, romanized Telugu), the special tokens, the 256 byte tokens,
+single letters, and every token that a kept token's BPE merges pass
+through. That last rule matters: the first attempt kept only one merge
+path per token and 115 test texts split differently ("Before" became
+"B", "ef", "ore"). With it, 93,822 tokens are kept and:
+
+* every training and test text splits into exactly the same tokens;
+* for kept tokens the trimmed model's scores equal the full model's
+  (largest difference 0.0000); text in other scripts falls back to bytes;
+* the model file shrinks from 10.3 GB to 5.8 GB, and the output layer
+  (one score per token per position) shrinks 2.8×. With the full vocabulary,
+  training ran out of GPU memory and spilled into system RAM.
+
+### Fine-tuning
+
+[gemma.py](telugu_llm/agent/gemma.py): rank-16 LoRA on every attention and
+feed-forward projection (24M trained parameters), 10,000 round-3
+conversations, 1 epoch, batch 16, learning rate 2e-4, gradient
+checkpointing. The chat format uses Gemma's own control tokens
+(`<|turn>`, `<|tool_call>`, `<|tool_response>`), and only the tool call and
+the answer are trained. 2 h 23 min on the laptop (13.7 s per step, peak
+6 GB); validation loss fell from 2.38 to 0.0031.
+
+### Result
+
+| Hand-written questions | 44M, round 3 | Gemma 4 E2B, round 3 |
+|---|---:|---:|
+| Correct answer (119 with an answer) | 82% | **92%** |
+| Right tool call | 82% | **92%** |
+| Declined when it should (16) | 69% | **94%** |
+| No tool for chit-chat (10) | 100% | 100% |
+| Right language | 100% | 100% |
+| All 145 handled right | 118 (81%) | **134 (92%)** |
+| Validation, seen / unseen phrasings | 95% / 92% | 94% / 91% |
+| Seconds per answer (laptop GPU) | 2.4 | 8.2 |
+
+It reads paraphrases (99% vs 87%) and English questions (100% vs 70%)
+far better, and the 44M model's remaining mistakes are gone: Ongole,
+Nalgonda and Sydney are declined as towns the engine does not have, and so
+are "ugadi eppudu?" and naming a baby. Its 11 mistakes are different ones:
+
+* **Typos make it decline**: "rahukalm eppudu", "panchangm cheppu",
+  "రాహుకాళం ఎప్పుడు" and "rehu kalam repu" (which became the field
+  `repu_kalam`). Round 3 taught it to decline many things, and a
+  misspelled word now looks like one of them. More typo examples would
+  be the next round.
+* Questions wrapped in a story: "nanna garu adugutunnaru ivala e tithi ani"
+  became the town "adugupuram"; "satyanarayana vratam" got only the weekday.
+* Date arithmetic: "sankranti roju (jan 14)" became 14 October; "వచ్చే వారం
+  ఇదే రోజు" (same day next week) was declined.
+* One horoscope question got Rahu Kalam instead of a decline.
+
+On the 300 generated validation conversations both models are equal
+(94% vs 95%): the generated data is easy, and the difference only shows on
+questions written by a person.
+
+```powershell
+python -m telugu_llm.agent.gemma_vocab                 # trimmed text-only model -> checkpoints/hf/gemma-4-E2B-te
+python -m telugu_llm.agent.gemma train                 # 2 h 23 min -> checkpoints/gemma-e2b-sft3
+python -m telugu_llm.eval.run --models "Gemma"         # 1 h
+python -m telugu_llm.serve.export_gemma                # LoRA folded in -> release/hf/telugu-panchangam-gemma4-e2b
+```
+
+`gemma_vocab` needs the downloaded [google/gemma-4-E2B](https://huggingface.co/google/gemma-4-E2B)
+in `checkpoints/hf/gemma-4-E2B` (10.3 GB).
+
+### Published
+
+[saikarthikabburi/telugu-panchangam-gemma4-e2b](https://huggingface.co/saikarthikabburi/telugu-panchangam-gemma4-e2b):
+the LoRA matrices folded into the weights (W + 2·B·A), so it loads with
+plain `AutoModelForCausalLM` (5.8 GB, bfloat16), with a chat template for
+this project's conversation format. Before upload, the released file was
+asked the 145 questions again: 132 right, in bfloat16 and loaded in 4-bit
+with plain `transformers`, against 134 before folding. Folding is not exact
+because training saw the 4-bit-rounded weights under the LoRA. Folding into
+those rounded weights instead gives the exact model in bfloat16, but
+loading it in 4-bit (as a 6 GB GPU must) rounds each weight back to its old
+4-bit value, the small LoRA change disappears, and it got 10 right.
+
 ## Project layout
 
 ```
@@ -1064,9 +1184,12 @@ telugu_llm/
   pretrain/            Stage 3: token files, data mix, training loop, sampling
   agent/               Stage 4: tool, chat format, conversation generator,
                        fine-tuning, chat loop, evaluation
+    gemma.py           Stage 8: Gemma 4 E2B QLoRA fine-tuning and agent
+    gemma_vocab.py     Stage 8: text-only Gemma with a trimmed vocabulary
   eval/                Stage 5: hand-written questions, scoring, model comparison
   serve/               Stage 6: HTTP server, chat page (static/), release export,
-                       Hugging Face export and model card
+                       Hugging Face export and model card;
+                       export_gemma.py, gemma_card.md (Stage 8)
   pretrain/backup.py   Stage 7: checkpoint backup to a private Hugging Face repo
 cloud/                 Stage 7: setup, data, benchmark and training scripts
 artifacts/tokenizer/   trained tokenizers and report
@@ -1085,6 +1208,7 @@ tests/
   test_export_hf.py    Hugging Face version: same logits, same chat tokens
   test_stage7.py       capped mix, per-file cleaning, parallel tokenizing, backup
   test_round3.py       round-3 data: shapes, tool calls, no test question taught
+  test_gemma.py        Gemma chat format and loss mask, memory-mapped embeddings
 data/                  downloaded and cleaned text (not in Git)
 release/               Stage 6 release bundle (not in Git)
 ```
