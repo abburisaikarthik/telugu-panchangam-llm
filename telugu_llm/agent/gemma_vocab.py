@@ -182,6 +182,11 @@ def write_config(keep: list[int], out: Path) -> None:
         setattr(cfg, k, [new[x] for x in v] if isinstance(v, list) else new[v])
     cfg.architectures = ["Gemma4ForCausalLM"]
     cfg.save_pretrained(out)
+    # Gemma's config has "num_experts": null and other unset options; the
+    # Hugging Face page warns that they must be numbers. Left out, they load
+    # with the same defaults.
+    saved = json.loads((out / "config.json").read_text())
+    (out / "config.json").write_text(json.dumps({k: v for k, v in saved.items() if v is not None}, indent=2))
     gen = json.loads((SRC / "generation_config.json").read_text())
     for k in ("pad_token_id", "bos_token_id", "eos_token_id"):
         if k in gen:
