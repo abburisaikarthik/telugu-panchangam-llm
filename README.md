@@ -9,6 +9,7 @@ before fine-tuning, is [saikarthikabburi/telugu-44m-base](https://huggingface.co
 Google's Gemma 4 E2B fine-tuned on the same conversations answers more questions right
 (92% vs 82%): [saikarthikabburi/telugu-panchangam-gemma4-e2b](https://huggingface.co/saikarthikabburi/telugu-panchangam-gemma4-e2b)
 (5.8 GB, [Stage 8](#stage-8-fine-tuning-a-pretrained-model-gemma-4-e2b)).
+All three are in one collection: [Telugu Panchangam LLM](https://huggingface.co/collections/saikarthikabburi/telugu-panchangam-llm).
 
 ![The chat page answering a question in Telugu, one in Tenglish and one in English, with the engine call under each answer](docs/chat-screenshot.jpg)
 
