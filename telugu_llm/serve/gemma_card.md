@@ -131,6 +131,10 @@ several points for each question.
 
 ## What was changed from Gemma 4 E2B
 
+The first two steps are published on their own as
+[gemma-4-e2b-te-trimmed](https://huggingface.co/saikarthikabburi/gemma-4-e2b-te-trimmed),
+the model this one was fine-tuned from.
+
 * **Text only.** The vision and audio encoders (0.47B parameters) are removed.
 * **Vocabulary trimmed from 262,144 to 93,822 tokens**, keeping what Telugu,
   English and romanized Telugu text uses (counted on 110M characters of the

@@ -9,7 +9,9 @@ before fine-tuning, is [saikarthikabburi/telugu-44m-base](https://huggingface.co
 Google's Gemma 4 E2B fine-tuned on the same conversations answers more questions right
 (92% vs 82%): [saikarthikabburi/telugu-panchangam-gemma4-e2b](https://huggingface.co/saikarthikabburi/telugu-panchangam-gemma4-e2b)
 (5.8 GB, [Stage 8](#stage-8-fine-tuning-a-pretrained-model-gemma-4-e2b)).
-All three are in one collection: [Telugu Panchangam LLM](https://huggingface.co/collections/saikarthikabburi/telugu-panchangam-llm).
+The trimmed Gemma it was fine-tuned from, text only with a Telugu and English vocabulary, is
+[saikarthikabburi/gemma-4-e2b-te-trimmed](https://huggingface.co/saikarthikabburi/gemma-4-e2b-te-trimmed).
+All four are in one collection: [Telugu Panchangam LLM](https://huggingface.co/collections/saikarthikabburi/telugu-panchangam-llm).
 
 ![The chat page answering a question in Telugu, one in Tenglish and one in English, with the engine call under each answer](docs/chat-screenshot.jpg)
 
@@ -1168,6 +1170,11 @@ those rounded weights instead gives the exact model in bfloat16, but
 loading it in 4-bit (as a 6 GB GPU must) rounds each weight back to its old
 4-bit value, the small LoRA change disappears, and it got 10 right.
 
+The trimmed model before fine-tuning is published too, as a starting point
+for other Telugu or English fine-tunes on a small GPU:
+[saikarthikabburi/gemma-4-e2b-te-trimmed](https://huggingface.co/saikarthikabburi/gemma-4-e2b-te-trimmed)
+(Google's weights, unchanged apart from what was removed).
+
 ## Project layout
 
 ```
@@ -1190,7 +1197,7 @@ telugu_llm/
   eval/                Stage 5: hand-written questions, scoring, model comparison
   serve/               Stage 6: HTTP server, chat page (static/), release export,
                        Hugging Face export and model card;
-                       export_gemma.py, gemma_card.md (Stage 8)
+                       export_gemma.py, gemma_card.md, gemma_trimmed_card.md (Stage 8)
   pretrain/backup.py   Stage 7: checkpoint backup to a private Hugging Face repo
 cloud/                 Stage 7: setup, data, benchmark and training scripts
 artifacts/tokenizer/   trained tokenizers and report
