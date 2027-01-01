@@ -1,0 +1,12 @@
+== batch 32
+step     50/74896  loss 8.935  lr 2.00e-05  gnorm 2.05  31k tok/s  eta 1326 min  19.0 GB
+step    100/74896  loss 7.999  lr 4.01e-05  gnorm 3.21  83k tok/s  eta 494 min  19.0 GB
+step    150/74896  loss 7.508  lr 6.01e-05  gnorm 2.06  82k tok/s  eta 498 min  19.0 GB
+== batch 16
+step     50/149791  loss 9.103  lr 1.00e-05  gnorm 2.88  19k tok/s  eta 2145 min  10.3 GB
+step    100/149791  loss 8.530  lr 2.00e-05  gnorm 4.61  78k tok/s  eta 526 min  10.3 GB
+step    150/149791  loss 8.105  lr 3.01e-05  gnorm 3.94  77k tok/s  eta 529 min  10.3 GB
+== batch 8
+step     50/299582  loss 9.153  lr 5.01e-06  gnorm 6.28  11k tok/s  eta 3785 min  6.0 GB
+step    100/299582  loss 8.968  lr 1.00e-05  gnorm 5.00  70k tok/s  eta 583 min  6.0 GB
+step    150/299582  loss 8.704  lr 1.50e-05  gnorm 4.67  70k tok/s  eta 586 min  6.0 GB

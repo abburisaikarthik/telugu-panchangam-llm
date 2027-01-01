@@ -1,0 +1,39 @@
+base checkpoints/base/best.pt: 122.7M params; 44,986 train / 1,000 val conversations; 2,812 steps (1.0 epochs), lr 0.0001
+step 0 val {'seen': 4.265688683591435, 'all': 4.265688683591435, 'text': 2.724918007850647}
+replay: 4 x 1024 tokens of pretraining text per step, weight 1.0
+step   100/2812  loss 0.5510  lr 1.00e-04  34k tok/s
+step   200/2812  loss 0.3673  lr 9.97e-05  34k tok/s
+step   300/2812  loss 0.0328  lr 9.87e-05  34k tok/s
+step   400/2812  loss 0.0457  lr 9.72e-05  34k tok/s
+step   500/2812  loss 0.0075  lr 9.51e-05  34k tok/s
+  val {'seen': 0.016699911613244044, 'all': 0.016699911613244044, 'text': 3.0588255723317466}
+step   600/2812  loss 0.0078  lr 9.25e-05  34k tok/s
+step   700/2812  loss 0.0023  lr 8.94e-05  34k tok/s
+step   800/2812  loss 0.0039  lr 8.58e-05  34k tok/s
+step   900/2812  loss 0.0123  lr 8.19e-05  34k tok/s
+step  1000/2812  loss 0.0067  lr 7.75e-05  34k tok/s
+  val {'seen': 0.003973777433588693, 'all': 0.003973777433588693, 'text': 2.7651018699010215}
+step  1100/2812  loss 0.0063  lr 7.29e-05  34k tok/s
+step  1200/2812  loss 0.0038  lr 6.80e-05  34k tok/s
+step  1300/2812  loss 0.0019  lr 6.29e-05  34k tok/s
+step  1400/2812  loss 0.0010  lr 5.78e-05  34k tok/s
+step  1500/2812  loss 0.0003  lr 5.26e-05  34k tok/s
+  val {'seen': 0.002621314700974524, 'all': 0.002621314700974524, 'text': 3.060227950414022}
+step  1600/2812  loss 0.0004  lr 4.74e-05  34k tok/s
+step  1700/2812  loss 0.0007  lr 4.24e-05  34k tok/s
+step  1800/2812  loss 0.0010  lr 3.75e-05  34k tok/s
+step  1900/2812  loss 0.0007  lr 3.28e-05  34k tok/s
+step  2000/2812  loss 0.0005  lr 2.84e-05  34k tok/s
+  val {'seen': 0.001094225042803127, 'all': 0.001094225042803127, 'text': 2.762790322303772}
+step  2100/2812  loss 0.0026  lr 2.44e-05  34k tok/s
+step  2200/2812  loss 0.0004  lr 2.08e-05  34k tok/s
+step  2300/2812  loss 0.0003  lr 1.77e-05  34k tok/s
+step  2400/2812  loss 0.0006  lr 1.50e-05  34k tok/s
+step  2500/2812  loss 0.0007  lr 1.29e-05  34k tok/s
+  val {'seen': 0.0009443971337055883, 'all': 0.0009443971337055883, 'text': 2.8085727294286094}
+step  2600/2812  loss 0.0005  lr 1.14e-05  35k tok/s
+step  2700/2812  loss 0.0006  lr 1.04e-05  34k tok/s
+step  2800/2812  loss 0.0006  lr 1.00e-05  34k tok/s
+  val {'seen': 0.000918736372422129, 'all': 0.000918736372422129, 'text': 2.6481806437174478}
+done: best val 0.0009 -> checkpoints/sft3-base/best.pt
+FT_EXIT 0

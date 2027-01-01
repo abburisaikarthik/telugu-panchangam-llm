@@ -1,0 +1,7 @@
+  base + tool, round 3: 100/445
+  base + tool, round 3: 200/445
+  base + tool, round 3: 300/445
+  base + tool, round 3: 400/445
+  fluency base + tool, round 3: {'te_sangraha': 3.1207099628448485, 'te_sangraha_extra': 3.1725027179718017, 'te_wiki': 2.599205045700073, 'en_simplewiki': 2.5618221950531006, 'te_latn_sangraha': 2.487050256729126, 'te_romanized': 2.7308056354522705, 'panchangam': 0.18546767115592958}
+  fluency base (pretrained): {'te_sangraha': 3.012127647399902, 'te_sangraha_extra': 3.0643368053436277, 'te_wiki': 2.5077593326568604, 'en_simplewiki': 2.438270435333252, 'te_latn_sangraha': 2.3880819606781007, 'te_romanized': 2.6019129943847656, 'panchangam': 0.16856426000595093}
+EVAL_DONE

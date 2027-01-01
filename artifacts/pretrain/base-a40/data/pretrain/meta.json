@@ -1,0 +1,50 @@
+{
+  "tokenizer": "artifacts/tokenizer/telugu-bpe-16k.json",
+  "vocab_size": 16384,
+  "tokens": {
+    "te_sangraha_extra": {
+      "train": 336563804,
+      "val": 3529976
+    },
+    "te_sangraha": {
+      "train": 87155185,
+      "val": 825086
+    },
+    "te_wiki": {
+      "train": 45037167,
+      "val": 467495
+    },
+    "te_sangraha_more": {
+      "train": 3096095244,
+      "val": 31248775
+    },
+    "te_latn_sangraha": {
+      "train": 89561104,
+      "val": 962992
+    },
+    "te_latn_more": {
+      "train": 355838164,
+      "val": 3608227
+    },
+    "en_simplewiki": {
+      "train": 71747074,
+      "val": 666090
+    },
+    "te_romanized": {
+      "train": 66331847,
+      "val": 1272819
+    },
+    "panchangam_more": {
+      "train": 80179724,
+      "val": 178723
+    },
+    "te_romanized_more": {
+      "train": 259328891,
+      "val": 5392705
+    },
+    "panchangam": {
+      "train": 26772080,
+      "val": 175757
+    }
+  }
+}

@@ -1,0 +1,23 @@
+  mix te_wiki              7.3%  read 4.00 times
+  mix en_simplewiki       11.7%  read 4.00 times
+  mix te_latn_sangraha     2.0%  read 0.55 times
+  mix te_latn_more         5.0%  read 0.34 times
+  mix te_romanized         3.0%  read 1.11 times
+  mix te_romanized_more    4.0%  read 0.38 times
+  mix panchangam           1.0%  read 0.92 times
+  mix panchangam_more      3.0%  read 0.92 times
+  mix te_sangraha          1.6%  read 0.44 times
+  mix te_sangraha_extra    6.0%  read 0.44 times
+  mix te_sangraha_more    55.4%  read 0.44 times
+model base: 122.7M params (110.1M without embeddings)
+training 2454M tokens = 299,582 steps x 8,192 tokens, peak lr 0.0006, device cuda
+step     50/299582  loss 9.153  lr 5.01e-06  gnorm 6.28  11k tok/s  eta 3785 min  6.0 GB
+step    100/299582  loss 8.968  lr 1.00e-05  gnorm 5.00  70k tok/s  eta 583 min  6.0 GB
+step    150/299582  loss 8.704  lr 1.50e-05  gnorm 4.67  70k tok/s  eta 586 min  6.0 GB
+  val te_wiki 8.299  en_simplewiki 8.415  te_latn_sangraha 8.678  te_latn_more 8.784  te_romanized 8.805  te_romanized_more 8.785  panchangam 6.206  panchangam_more 6.676  te_sangraha 8.733  te_sangraha_extra 8.696  te_sangraha_more 8.744  mix 8.587
+   > రేపు హైదరాబాద్‌లో. ఈ,,. / ,. బ,,. ఈ. ఈ. / ,,,,,,,,,,,,,,,,. / ,,,. ఈ
+   > తెలుగు భాష9 (,, /  / . / 000,0000000000182 ||5, / 32000000000
+   > ఈరోజు తిథి,,,,,. / ,,,,,,,,,,,,, బ,,,,,,,,,,,,,,,,,,,
+   > ee roju. / ,. / ,,. / మ,,. / ,,,,,,,,,, / ,,,,,ం,,,,, ఈ,,,
+   > The capital of India నుంచి S /  / u is. /  / 5 / మ /  / , . /  /  /  /  /  /  /  /  / . /  /  / . / 5 is,ువ,, / . / 
+done: step 150, best val (mix) 8.587

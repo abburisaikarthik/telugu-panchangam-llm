@@ -6,60 +6,60 @@ Hand-written questions asked on Sun 20 Dec 2026; 300 Stage 4 validation conversa
 
 **Correct**: the final answer has every true time and name, and no invented time. **Right call**: date, city and fields all right. **Declined**: says it cannot answer (unknown city, unsupported question).
 
-| | Gemma 4 E2B + tool, round 3 | small + tool, round 3 | small + tool, round 2 | small + tool | tiny + tool | small, no tool |
-|---|---:|---:|---:|---:|---:|---:|
-| Hand-written: correct answer | 92% | 82% | 82% | 79% | 70% | 17% |
-| Hand-written: right tool call | 92% | 82% | 82% | 76% | 69% | 0% |
-| Hand-written: declined when it should | 94% | 69% | 44% | 19% | 38% | 31% |
-| Hand-written: no tool for chit-chat | 100% | 100% | 50% | 60% | 60% | 70% |
-| Hand-written: right language | 100% | 100% | 98% | 99% | 99% | 100% |
-| Validation, seen phrasings: correct | 94% | 95% | 96% | 99% | 98% | 21% |
-| Validation, unseen phrasings: correct | 91% | 92% | 94% | 95% | 94% | 15% |
+| | Gemma 4 E2B + tool, round 3 | base + tool, round 3 | small + tool, round 3 | small + tool, round 2 | small + tool | tiny + tool | small, no tool |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Hand-written: correct answer | 92% | 89% | 82% | 82% | 79% | 70% | 17% |
+| Hand-written: right tool call | 92% | 89% | 82% | 82% | 76% | 69% | 0% |
+| Hand-written: declined when it should | 94% | 88% | 69% | 44% | 19% | 38% | 31% |
+| Hand-written: no tool for chit-chat | 100% | 80% | 100% | 50% | 60% | 60% | 70% |
+| Hand-written: right language | 100% | 100% | 100% | 98% | 99% | 99% | 100% |
+| Validation, seen phrasings: correct | 94% | 96% | 95% | 96% | 99% | 98% | 21% |
+| Validation, unseen phrasings: correct | 91% | 94% | 92% | 94% | 95% | 94% | 15% |
 
 ## Hand-written questions by category
 
 **Correct answer**
 
-| Category | n | Gemma 4 E2B + tool, round 3 | small + tool, round 3 | small + tool, round 2 | small + tool | tiny + tool | small, no tool |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| paraphrase | 75 | 99% | 87% | 88% | 87% | 83% | 20% |
-| typo | 12 | 67% | 67% | 58% | 75% | 50% | 17% |
-| code_mixed | 12 | 100% | 92% | 92% | 100% | 100% | 25% |
-| context | 10 | 70% | 60% | 60% | 80% | 30% | 0% |
-| date_math | 10 | 80% | 70% | 80% | 0% | 0% | 0% |
+| Category | n | Gemma 4 E2B + tool, round 3 | base + tool, round 3 | small + tool, round 3 | small + tool, round 2 | small + tool | tiny + tool | small, no tool |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| paraphrase | 75 | 99% | 92% | 87% | 88% | 87% | 83% | 20% |
+| typo | 12 | 67% | 75% | 67% | 58% | 75% | 50% | 17% |
+| code_mixed | 12 | 100% | 100% | 92% | 92% | 100% | 100% | 25% |
+| context | 10 | 70% | 80% | 60% | 60% | 80% | 30% | 0% |
+| date_math | 10 | 80% | 80% | 70% | 80% | 0% | 0% | 0% |
 
 **Right tool call**
 
-| Category | n | Gemma 4 E2B + tool, round 3 | small + tool, round 3 | small + tool, round 2 | small + tool | tiny + tool | small, no tool |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| paraphrase | 75 | 99% | 88% | 88% | 85% | 81% | 0% |
-| typo | 12 | 67% | 67% | 58% | 75% | 50% | 0% |
-| code_mixed | 12 | 100% | 92% | 92% | 100% | 100% | 0% |
-| context | 10 | 70% | 60% | 50% | 50% | 30% | 0% |
-| date_math | 10 | 80% | 70% | 80% | 0% | 0% | 0% |
+| Category | n | Gemma 4 E2B + tool, round 3 | base + tool, round 3 | small + tool, round 3 | small + tool, round 2 | small + tool | tiny + tool | small, no tool |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| paraphrase | 75 | 99% | 92% | 88% | 88% | 85% | 81% | 0% |
+| typo | 12 | 67% | 75% | 67% | 58% | 75% | 50% | 0% |
+| code_mixed | 12 | 100% | 100% | 92% | 92% | 100% | 100% | 0% |
+| context | 10 | 70% | 80% | 60% | 50% | 50% | 30% | 0% |
+| date_math | 10 | 80% | 80% | 70% | 80% | 0% | 0% | 0% |
 
 **By language** (correct answer, hand-written questions with a tool answer)
 
-| Language | Gemma 4 E2B + tool, round 3 | small + tool, round 3 | small + tool, round 2 | small + tool | tiny + tool | small, no tool |
-|---|---:|---:|---:|---:|---:|---:|
-| te | 94% | 85% | 79% | 79% | 62% | 18% |
-| tl | 80% | 85% | 82% | 72% | 65% | 15% |
-| en | 100% | 70% | 82% | 79% | 73% | 15% |
-| mix | 100% | 92% | 92% | 100% | 100% | 25% |
+| Language | Gemma 4 E2B + tool, round 3 | base + tool, round 3 | small + tool, round 3 | small + tool, round 2 | small + tool | tiny + tool | small, no tool |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| te | 94% | 88% | 85% | 79% | 79% | 62% | 18% |
+| tl | 80% | 90% | 85% | 82% | 72% | 65% | 15% |
+| en | 100% | 85% | 70% | 82% | 79% | 73% | 15% |
+| mix | 100% | 100% | 92% | 92% | 100% | 100% | 25% |
 
 ## Language ability after fine-tuning
 
 Loss on held-out pretraining text (lower is better), same windows for every model.
 
-| Text | small + tool, round 3 | small + tool, round 2 | small + tool | small, no tool | small (pretrained) |
-|---|---:|---:|---:|---:|---:|
-| te_sangraha | 3.560 | 3.555 | 6.440 | 9.296 | 3.497 |
-| te_sangraha_extra | 3.611 | 3.606 | 6.451 | 9.270 | 3.547 |
-| te_wiki | 2.850 | 2.845 | 5.705 | 8.454 | 2.783 |
-| en_simplewiki | 2.711 | 2.705 | 5.631 | 7.688 | 2.639 |
-| te_latn_sangraha | 2.772 | 2.768 | 5.924 | 8.037 | 2.727 |
-| te_romanized | 3.191 | 3.186 | 6.276 | 8.081 | 3.141 |
-| panchangam | 0.223 | 0.224 | 4.047 | 5.748 | 0.220 |
+| Text | base + tool, round 3 | small + tool, round 3 | small + tool, round 2 | small + tool | small, no tool | base (pretrained) | small (pretrained) |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| te_sangraha | 3.121 | 3.560 | 3.555 | 6.440 | 9.296 | 3.012 | 3.497 |
+| te_sangraha_extra | 3.173 | 3.611 | 3.606 | 6.451 | 9.270 | 3.064 | 3.547 |
+| te_wiki | 2.599 | 2.850 | 2.845 | 5.705 | 8.454 | 2.508 | 2.783 |
+| en_simplewiki | 2.562 | 2.711 | 2.705 | 5.631 | 7.688 | 2.438 | 2.639 |
+| te_latn_sangraha | 2.487 | 2.772 | 2.768 | 5.924 | 8.037 | 2.388 | 2.727 |
+| te_romanized | 2.731 | 3.191 | 3.186 | 6.276 | 8.081 | 2.602 | 3.141 |
+| panchangam | 0.185 | 0.223 | 0.224 | 4.047 | 5.748 | 0.169 | 0.220 |
 
 ## Speed (small + tool; every 44M model is the same size)
 

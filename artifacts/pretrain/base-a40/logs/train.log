@@ -1,0 +1,520 @@
+  mix te_wiki              3.0%  read 4.00 times
+  mix en_simplewiki        4.8%  read 4.00 times
+  mix te_latn_sangraha     2.0%  read 1.34 times
+  mix te_latn_more         5.0%  read 0.84 times
+  mix te_romanized         3.0%  read 2.71 times
+  mix te_romanized_more    4.0%  read 0.93 times
+  mix panchangam           1.0%  read 2.24 times
+  mix panchangam_more      3.0%  read 2.24 times
+  mix te_sangraha          1.8%  read 1.27 times
+  mix te_sangraha_extra    7.1%  read 1.27 times
+  mix te_sangraha_more    65.3%  read 1.27 times
+model base: 122.7M params (110.1M without embeddings)
+training 6000M tokens = 11,445 steps x 524,288 tokens, peak lr 0.0006, device cuda
+step     50/11445  loss 7.612  lr 1.32e-04  gnorm 1.94  82k tok/s  eta 1208 min  19.5 GB
+step    100/11445  loss 5.898  lr 2.63e-04  gnorm 0.64  83k tok/s  eta 1188 min  19.5 GB
+step    150/11445  loss 5.359  lr 3.95e-04  gnorm 1.17  83k tok/s  eta 1182 min  19.5 GB
+step    200/11445  loss 4.965  lr 5.26e-04  gnorm 0.80  83k tok/s  eta 1177 min  19.5 GB
+step    250/11445  loss 4.602  lr 6.00e-04  gnorm 0.49  83k tok/s  eta 1172 min  19.5 GB
+  val te_wiki 4.417  en_simplewiki 4.533  te_latn_sangraha 4.202  te_latn_more 4.226  te_romanized 4.657  te_romanized_more 4.688  panchangam 0.605  panchangam_more 0.605  te_sangraha 4.840  te_sangraha_extra 4.916  te_sangraha_more 4.906  mix 4.637
+   > రేపు హైదరాబాద్‌లో ఉన్న లారీని. . ఆ తర్వాత బార్ ఆర్సీట్లో 2017లో, 2018లో జేమ్స్ షాంపే, చప్పా, రూట్, ర
+   > తెలుగు భాషలను అభినందించారు. అలాగే శ్రీవారి దర్శనం సందర్భంగా పలు అభివృద్ధి, సామాజిక సేవ, కుటుంబాల కోసం కృషి చేశారు. కార్యక్రమంలో ముఖ్య అతిథిగా, యువత, రాములు, శ్ర
+   > ఈరోజు తిథిలో వున్నంతవరకు ఏవిధంగా వుందని వారు భావిస్తున్నారు. ఎందుకంటే ఈ విషయం కాదు, ఆ తర్వాత కూడా అదే సమయంలో ఏయే దేశాల్లో ఉండేదని అంటున్నారు. / అందుకే, వీకటి, అ
+   > ee roju samachaaram. kaapai yantraa daawulana chooda rashyanini pondina gta, qeri kovenlu, mik
+   > The capital of India. Sidyes is the first suspace and the name, the city is in the United States and the north of the first game. In the United States and the P
+step    300/11445  loss 4.310  lr 6.00e-04  gnorm 0.35  83k tok/s  eta 1167 min  19.5 GB
+step    350/11445  loss 4.003  lr 6.00e-04  gnorm 0.44  83k tok/s  eta 1162 min  19.5 GB
+step    400/11445  loss 4.035  lr 6.00e-04  gnorm 0.37  83k tok/s  eta 1157 min  19.5 GB
+step    450/11445  loss 3.967  lr 5.99e-04  gnorm 0.34  83k tok/s  eta 1152 min  19.5 GB
+step    500/11445  loss 3.851  lr 5.99e-04  gnorm 0.29  83k tok/s  eta 1146 min  19.5 GB
+  val te_wiki 3.543  en_simplewiki 3.755  te_latn_sangraha 3.434  te_latn_more 3.424  te_romanized 3.886  te_romanized_more 3.925  panchangam 0.334  panchangam_more 0.336  te_sangraha 4.015  te_sangraha_extra 4.131  te_sangraha_more 4.084  mix 3.846
+   > రేపు హైదరాబాద్‌లో ఈ సంస్థ ఏర్పాటు చేసిన విషయం తెలిసిందే. / అయితే ఈ సంస్థ ఈ సంస్థ నుంచి తప్పుకున్నట్లు ఇటీవల ప్రకటించింది. కొత్త సంస్థ అయిన లెనిన్గ్రాద్ ఆ సంస్థ 
+   > తెలుగు భాషకు దక్కకుండా చూడటం, తెలుగు భాషకు మధ్య ఒక ప్రత్యేకమైన పదంగా చెప్పుకోవడం, ఇంగ్లీషు భాషలో మాట్లాడే భాషను తెలుగు భాషలోకి చేర్చడం, తెలుగు భాషకు ఎంత ఖర్చు ప
+   > ఈరోజు తిథి. ఆ తరువాత మన పూర్వీకుల యెడల మనకున్నదే యేమి ? మన యిష్టమైనదియు, మన యాశయు నంగీకరించునది. మనమేప్రకారమే. మనము మన
+   > ee roju paata tiirpu aama marganni andistondi. ika tholi banku lidar reeju dvara vidudhala chosen pavan kalyaan budh
+   > The capital of India is the largest new capital to the world, and the year of the National Rawal. The city was the second largest in the state of Lamas. This wa
+step    550/11445  loss 3.732  lr 5.99e-04  gnorm 0.27  83k tok/s  eta 1141 min  19.5 GB
+step    600/11445  loss 3.703  lr 5.99e-04  gnorm 0.29  83k tok/s  eta 1136 min  19.5 GB
+step    650/11445  loss 3.596  lr 5.98e-04  gnorm 0.27  83k tok/s  eta 1131 min  19.5 GB
+step    700/11445  loss 3.543  lr 5.98e-04  gnorm 0.26  83k tok/s  eta 1125 min  19.5 GB
+step    750/11445  loss 3.555  lr 5.97e-04  gnorm 0.24  83k tok/s  eta 1120 min  19.5 GB
+  val te_wiki 3.358  en_simplewiki 3.320  te_latn_sangraha 3.084  te_latn_more 3.076  te_romanized 3.520  te_romanized_more 3.586  panchangam 0.274  panchangam_more 0.275  te_sangraha 3.776  te_sangraha_extra 3.830  te_sangraha_more 3.820  mix 3.570
+   > రేపు హైదరాబాద్‌లో ఆయన తన తొలి ప్రదర్శన ప్రారంభించారు. 1963 లో ఆయన ఈ ప్రదర్శనను ప్రారంభించారు. 1960లో ఆయన స్థాపించిన "విప్లవ్-అశోక్కుమార్"లో "సివ
+   > తెలుగు భాషాభేదము, ఆంగికాభేదము, నిరుద్ధము, శాకలములు, అపాయకరము, వక్తము, ప్రళయము, ప్రౌఢత్వమును, భావప
+   > ఈరోజు తిథి వ్రతం ముగిసి వచ్చింది. / ఇప్పటివరకు ఆ వ్రతం చాలా కష్టము. అయితే ఆ వ్రతం కూడా వాయిదా వేసుకోవాల్సిన అవసరం లేదు. / ఈ వ్రతం ఈరోజు చాలా బాగుంది. / క
+   > ee roju nundi dhooram varakuu varaku untunnadi. eee krindi desamloo chaalaa mandhi prajalu unnaaruh
+   > The capital of India Province, Tribika, or India, and New Kansas. The seat was in Bihar.
+step    800/11445  loss 3.549  lr 5.97e-04  gnorm 0.24  83k tok/s  eta 1114 min  19.5 GB
+step    850/11445  loss 3.396  lr 5.96e-04  gnorm 0.24  83k tok/s  eta 1110 min  19.5 GB
+step    900/11445  loss 3.413  lr 5.95e-04  gnorm 0.23  83k tok/s  eta 1104 min  19.5 GB
+step    950/11445  loss 3.466  lr 5.95e-04  gnorm 0.20  83k tok/s  eta 1099 min  19.5 GB
+step   1000/11445  loss 3.413  lr 5.94e-04  gnorm 0.21  83k tok/s  eta 1094 min  19.5 GB
+  val te_wiki 3.119  en_simplewiki 3.187  te_latn_sangraha 2.962  te_latn_more 2.934  te_romanized 3.383  te_romanized_more 3.458  panchangam 0.262  panchangam_more 0.265  te_sangraha 3.590  te_sangraha_extra 3.679  te_sangraha_more 3.673  mix 3.427
+   > రేపు హైదరాబాద్‌లోనే ఉండాలనే అభిప్రాయాన్ని వ్యక్తీకరిస్తూ, ఆ వర్గానికి చెందిన వ్యక్తి ఏదో ఒక విధంగా అదే వర్గం, ఏదో ఒక విధంగా ఆ వర్గపు ప్రతినిధు, ఆ వర్గంలో ఉండే వ
+   > తెలుగు భాషగా తెలుగుకు రూపకర్తగా నిలచింది. ఆ సమయంలోనే తెలుగులో విద్యాభ్యాసం ప్రారంభించి తెలుగులో ఉన్నత పాఠశాలల్లో ప్రవేశించింది. చదువు కున్నప్పుడే తెలుగు నేర్చుక
+   > ఈరోజు తిథి నాడు జరుపుకుంటున్నారు. / మహంకాళి అమ్మవారికి భక్తులు సమర్పించే అభిషేకాలు, అభిషేకాలు / రేపటి నుండి తిథి నాడు కళ్యాణోత్సవం / మహంకాళి అమ్మవారికి దేవాదాయ 
+   > ee roju udayam 3 gantala kreephikeshanlo nirvahinchenduku oka savatsaram praarambhamaindi. deentho udayam 12 gantala nunchi nela rojulloo raatri 8
+   > The capital of India. / Two in the province of China (Longest in the Cape) in the Area region (Longest in India) and at a tropical cyclone
+step   1050/11445  loss 3.394  lr 5.93e-04  gnorm 0.21  83k tok/s  eta 1089 min  19.5 GB
+step   1100/11445  loss 3.385  lr 5.92e-04  gnorm 0.22  83k tok/s  eta 1083 min  19.5 GB
+step   1150/11445  loss 3.292  lr 5.91e-04  gnorm 0.20  83k tok/s  eta 1078 min  19.5 GB
+step   1200/11445  loss 3.409  lr 5.90e-04  gnorm 0.21  83k tok/s  eta 1073 min  19.5 GB
+step   1250/11445  loss 3.307  lr 5.89e-04  gnorm 0.19  83k tok/s  eta 1068 min  19.5 GB
+  val te_wiki 2.997  en_simplewiki 3.065  te_latn_sangraha 2.868  te_latn_more 2.876  te_romanized 3.284  te_romanized_more 3.315  panchangam 0.249  panchangam_more 0.244  te_sangraha 3.494  te_sangraha_extra 3.600  te_sangraha_more 3.538  mix 3.308
+   > రేపు హైదరాబాద్‌లో జరిగే అంతర్జాతీయ క్రీడల్లో పాల్గొనేందుకు హైదరాబాద్ కు చెందిన నేహా బర్మింగ్ హబ్గా తెలంగాణ రాష్ట్ర పర్యాటకశాఖ మంత్రి కేటీఆర్ ఎంపికయ్యారు. / హన్మ
+   > తెలుగు భాషగా మారిపోయింది. / జూనియర్ ఎన్టీఆర్ తో తనకున్న అనుబంధం గురించి తనకున్న పరిచయం ఉన్నవారితో పంచుకున్న తర్వాతే ఆయన తన అన్నయ్య నాగేశ్వరరావుగా మారిపోయారు. ఇక
+   > ఈరోజు తిథి నాడు తిరిగి వచ్చేది. ఇప్పుడు ఈ ఇంటికి వచ్చిన వాళ్ళు ఈ ఇంటికి వచ్చేవారు. కానీ ఆ ఇంట్లో ఇల్లు మాత్రం కనిపించేది కాదు. / ఆ ఇంట్లో అందరూ ఎంతో ప్రశాంతంగా 
+   > ee roju chellinchaaru. anantharam varu thamaku bhadrata kalpinchanunnatlu prakatinchina samajam pai vivaadam chotuchesukunnadi. anantharam
+   > The capital of India. / Liquor, Dawn, K. Ahmad, Mahal-Bhadar,, Kar-H. / Virat Kumar,
+step   1300/11445  loss 3.278  lr 5.88e-04  gnorm 0.19  84k tok/s  eta 1062 min  19.5 GB
+step   1350/11445  loss 3.303  lr 5.87e-04  gnorm 0.23  83k tok/s  eta 1057 min  19.5 GB
+step   1400/11445  loss 3.238  lr 5.86e-04  gnorm 0.20  83k tok/s  eta 1052 min  19.5 GB
+step   1450/11445  loss 3.176  lr 5.84e-04  gnorm 0.19  83k tok/s  eta 1046 min  19.5 GB
+step   1500/11445  loss 3.248  lr 5.83e-04  gnorm 0.19  83k tok/s  eta 1041 min  19.5 GB
+  val te_wiki 2.956  en_simplewiki 2.993  te_latn_sangraha 2.814  te_latn_more 2.811  te_romanized 3.194  te_romanized_more 3.248  panchangam 0.239  panchangam_more 0.243  te_sangraha 3.415  te_sangraha_extra 3.490  te_sangraha_more 3.532  mix 3.280
+   > రేపు హైదరాబాద్‌లో ఉన్న ఎయిర్ డిఫెన్స్ డిఫెన్స్ అకాడమీలో జరుగుతున్న నేషనల్ డిఫెన్స్ అకాడమీ (ఎన్ఆర్ఐ)లో శిక్షణ పొందిన 30 మంది విద్యార్థులు శిక్షణ పొందారు. / హైదరా
+   > తెలుగు భాషను నేర్చుకున్నారు. / అన్ని విధాలుగా, అందరూ తమ తమ భాషను నేర్చుకున్నారు. / వారిలో చాలా మంది తమ భాషలోని 'తెలుగు' భాషను నేర్చుకున్నారు. / గొప్పవారు తెలుగు
+   > ఈరోజు తిథి 12వ తేదీ. ఈ నిష్టాకాశంలో ఏడు నక్షత్రాలుః10. ఓక చంద్రులుః108, సూర్య భగవానుడు జన్మించిన తిథులు, గ్రహాలు, జ్యోత
+   > ee roju rojula nunchi sonta kota yerpatu chestunnaru. gatamlo rising roaddu pramadanni thaakutuu tupaaki pattukonnarane a
+   > The capital of India is the state of India. / In the Republic of India, it is the largest administrative area. It is one of the largest city of Indian islands i
+step   1550/11445  loss 3.242  lr 5.82e-04  gnorm 0.18  84k tok/s  eta 1035 min  19.5 GB
+step   1600/11445  loss 3.226  lr 5.80e-04  gnorm 0.20  83k tok/s  eta 1030 min  19.5 GB
+step   1650/11445  loss 3.271  lr 5.79e-04  gnorm 0.20  84k tok/s  eta 1025 min  19.5 GB
+step   1700/11445  loss 3.238  lr 5.77e-04  gnorm 0.19  84k tok/s  eta 1020 min  19.5 GB
+step   1750/11445  loss 3.239  lr 5.76e-04  gnorm 0.18  83k tok/s  eta 1015 min  19.5 GB
+  val te_wiki 2.844  en_simplewiki 2.901  te_latn_sangraha 2.772  te_latn_more 2.750  te_romanized 3.151  te_romanized_more 3.204  panchangam 0.232  panchangam_more 0.231  te_sangraha 3.384  te_sangraha_extra 3.503  te_sangraha_more 3.452  mix 3.213
+   > రేపు హైదరాబాద్‌లోనే వున్నారు. / 2008లో, ఇది న్యూయార్క్ నగరం యొక్క వ్యాపార కేంద్రంగా మారింది, అక్కడ మీరు వుంటారు. / 2009లో, న్యూయార్క్ నగరం న్యూయార్క్ నగరంలో ఉంద
+   > తెలుగు భాషాభిమానులకు, తెలుగువారు, తెలుగు భాషాభిమానులు, భాషాభివృద్ధికి ఎంతటి మహత్తరమైన తీపి వంటకాలను అందించినా యీనాడు భాషాభిమానులు ఎంతటి దుర్భర
+   > ఈరోజు తిథి బ్రీత్ అనామికను వివాహమాడాడు. అయితే ఆమె భర్తకు మాత్రం విడాకులు ఇచ్చినట్టు తెలిసింది. ఆమె భర్త నుంచి విడాకులు తీసుకున్న తర్వాతే వివాహం చేసుకున్నాడని అం
+   > ee roju jarigina bahlishah 11:23 PM vadda, oka crusader, joy waller oka greeku kavi. athanu oka kraistava vyakti
+   > The capital of India, it is an apprentary way of power. The economy is now important. / In India, it is very popular with the most populous towns of India in th
+step   1800/11445  loss 3.215  lr 5.74e-04  gnorm 0.18  84k tok/s  eta 1009 min  19.5 GB
+step   1850/11445  loss 3.184  lr 5.73e-04  gnorm 0.18  84k tok/s  eta 1004 min  19.5 GB
+step   1900/11445  loss 3.225  lr 5.71e-04  gnorm 0.19  84k tok/s  eta 999 min  19.5 GB
+step   1950/11445  loss 3.202  lr 5.69e-04  gnorm 0.18  83k tok/s  eta 994 min  19.5 GB
+step   2000/11445  loss 3.139  lr 5.67e-04  gnorm 0.17  83k tok/s  eta 988 min  19.5 GB
+  val te_wiki 2.848  en_simplewiki 2.880  te_latn_sangraha 2.736  te_latn_more 2.718  te_romanized 3.066  te_romanized_more 3.156  panchangam 0.226  panchangam_more 0.225  te_sangraha 3.359  te_sangraha_extra 3.427  te_sangraha_more 3.415  mix 3.175
+   > రేపు హైదరాబాద్‌లో ఉన్నారు. (భారత ఉపఖండంలో 41వ రాష్ట్రపతిగా రామనాథపురం నుండి ఎన్నికైనారు.) / 1941 - 1942: భారత జాతీయ కాంగ్రెస్ పార్టీ / 1942
+   > తెలుగు భాషాభిమానం కలిగి ఉంటే, ప్రజలు వారు మాట్లాడే భాషను గౌరవించడం ద్వారా, ప్రజలు వారు మాట్లాడే భాషను గౌరవించడం, మాట్లాడే భాషను గౌరవించడం ద్వారా లేదా భాషా సంబంధ
+   > ఈరోజు తిథి రాగానే ఈరోజున మీకొక ప్రత్యేకమున్నది. / వ్రతం ఎలా చేయాలో తెలియక మీలో ఉన్న భయం, ఓపిక నశించాలి. / మీకు దాంపత్యం లో ఉన్నంత భక్తి
+   > ee roju. ee shukravaaram raathri anukuulamgaa adigina rathri mulla gopuram cheta, tanu batikinchukoni, chappuna
+   > The capital of India / The Republic of India is an islands dry back to the Pacific Ocean. The western islands in the Pacific Ocean are an area of , the border w
+step   2050/11445  loss 3.171  lr 5.66e-04  gnorm 0.18  84k tok/s  eta 983 min  19.5 GB
+step   2100/11445  loss 3.139  lr 5.64e-04  gnorm 0.17  84k tok/s  eta 978 min  19.5 GB
+step   2150/11445  loss 3.117  lr 5.62e-04  gnorm 0.18  84k tok/s  eta 972 min  19.5 GB
+step   2200/11445  loss 3.159  lr 5.60e-04  gnorm 0.16  84k tok/s  eta 967 min  19.5 GB
+step   2250/11445  loss 3.107  lr 5.58e-04  gnorm 0.17  84k tok/s  eta 962 min  19.5 GB
+  val te_wiki 2.776  en_simplewiki 2.827  te_latn_sangraha 2.693  te_latn_more 2.688  te_romanized 3.044  te_romanized_more 3.120  panchangam 0.220  panchangam_more 0.221  te_sangraha 3.314  te_sangraha_extra 3.437  te_sangraha_more 3.374  mix 3.139
+   > రేపు హైదరాబాద్‌లోకి వెళ్లాలని ఆలోచించినట్టు సమాచారం. అక్కడ కూడా 'చలో హైదరాబాద్' చేయాలని భావించడం తనకు ఇష్టం లేదని, 'సీక్రెట్ సిటీ'కి వస్తేనే హైదరాబాద్ రావాలని అ
+   > తెలుగు భాషాసామ్రాజ్యం కోసం, రాష్ట్రాన్ని విడదీయడానికి కృషి చేసిన గొప్ప నేతగా దేశంలోనే ఆయన నిలిచారు. / దేశానికే తొలి భాషా సేవ చేసిన నేతగా ఆయన చరిత్రలో ఒక వెలుగు 
+   > ఈరోజు తిథి 4వ తేదీతో ముగుస్తుంది. / మేష రాశి (Aries): ఈ రోజు వ్యాపారులకు మంచి వారం. ఉద్యోగస్తులు ఆఫీసుల్లో పనులు వాయిదా వేసుకుంటే మంచింది. వ్యాపారులకు ఈరోజు మంచ
+   > ee roju neeti maranaalu marinta ekkuvayyaayi. / bhaarat-yooro madhya ubhayara paristhithulu nelakonnappatiki ee jaabithaa phek
+   > The capital of India. It has a total of 299,770 people, and 393,328 people. / The state capital is Quangarak. / Mahmu
+step   2300/11445  loss 3.114  lr 5.56e-04  gnorm 0.17  84k tok/s  eta 957 min  19.5 GB
+step   2350/11445  loss 3.120  lr 5.54e-04  gnorm 0.18  84k tok/s  eta 951 min  19.5 GB
+step   2400/11445  loss 3.100  lr 5.52e-04  gnorm 0.17  84k tok/s  eta 946 min  19.5 GB
+step   2450/11445  loss 3.100  lr 5.49e-04  gnorm 0.17  84k tok/s  eta 941 min  19.5 GB
+step   2500/11445  loss 3.063  lr 5.47e-04  gnorm 0.17  84k tok/s  eta 936 min  19.5 GB
+  val te_wiki 2.796  en_simplewiki 2.776  te_latn_sangraha 2.682  te_latn_more 2.684  te_romanized 3.031  te_romanized_more 3.079  panchangam 0.215  panchangam_more 0.218  te_sangraha 3.299  te_sangraha_extra 3.393  te_sangraha_more 3.364  mix 3.125
+   > రేపు హైదరాబాద్‌లో ఉంటే ఎలా ఉంటుందంటే. . / ఇక తాజాగా తెలంగాణ ప్రభుత్వం ఇచ్చిన శుభవార్త ఏమిటంటే. . కొత్త జిల్లాల ఏర్పాటుకు సంబంధించిన ప్రక్రియను కూడా పూర్తి చేస్త
+   > తెలుగు భాషకు సంబంధించిన చిన్న చిన్న గ్రంథాలను కూడా తెలుగులో రచించారు. / ఈ రచనకు డా.యలమంచిలి రామనాథరెడ్డి గారు ఆద్యుడని తెలుస్తోంది. / ఈ గ్రంథాలను ప్రచురించిన మొ
+   > ఈరోజు తిథి మొత్తం ఉంది. / ఈ రాశి వారికి ఈ రోజు పనిలో ప్రతికూల పరిస్థితులు ఏర్పడతాయి. మరోవైపు మీ వైవాహిక జీవితంలో ఈ రోజు వైవాహిక జీవితంలో చాలా సంతోషంగా ఉంటుంది. 
+   > ee roju masamlo 23 rojulu paatu kurise aahvaanikee pakshikamgaa tinenduku avakaasaalu unnaayani bedirimpulu ravadam valla manchida k
+   > The capital of India" in the 2nd century", The Indore and Channel. / Top 5 of the 2000s, the city was made up of the main parts of the Indian state,
+step   2550/11445  loss 3.129  lr 5.45e-04  gnorm 0.17  84k tok/s  eta 930 min  19.5 GB
+step   2600/11445  loss 3.110  lr 5.43e-04  gnorm 0.17  84k tok/s  eta 925 min  19.5 GB
+step   2650/11445  loss 3.018  lr 5.40e-04  gnorm 0.17  84k tok/s  eta 920 min  19.5 GB
+step   2700/11445  loss 3.113  lr 5.38e-04  gnorm 0.17  84k tok/s  eta 915 min  19.5 GB
+step   2750/11445  loss 3.097  lr 5.35e-04  gnorm 0.16  84k tok/s  eta 909 min  19.5 GB
+  val te_wiki 2.746  en_simplewiki 2.771  te_latn_sangraha 2.653  te_latn_more 2.636  te_romanized 2.978  te_romanized_more 3.086  panchangam 0.210  panchangam_more 0.213  te_sangraha 3.241  te_sangraha_extra 3.365  te_sangraha_more 3.327  mix 3.091
+   > రేపు హైదరాబాద్‌లో జరగనున్న టీ20 వరల్డ్కప్కు ముందు వాషింగ్టన్లో ఆస్ట్రేలియా, సౌతాఫ్రికా మధ్య జరగనున్న మ్యాచ్ కు వర్షం అంతరాయం కలిగించనుంది. ఈ మ్యాచ్తో పాటు,
+   > తెలుగు భాషలన్నింటికి అనువైన అర్థము ఒక భాషనుండి మరొక భాషకు మారినది. అందువలన భాషను నేర్చినవారు కూడ తమ భాషను సంస్కృత భాషకు వాడుకొనుచున్నారని అర్థము. ఈ సందర్భమున '
+   > ఈరోజు తిథి ప్రకారం పంచాంగకర్తలు శుక్రవారం రోజున జాతకాలతో కూడిన శుభాకాంక్షలు తెలియజేశారు. / ఆదిత్య 2: శ్రీ ఆదిత్య 20వ తేదీ శనివారం రోజున పంచాంగకర్త పంచాంగకర్త శ్
+   > ee roju challutha babu tondarapadi fesbuk pai dabbul pettina visayam telisinde. / maheshs babu tan
+   > The capital of India. / Criminal duty, is the same name for the former CDC Chandra Kumar Kumar Kumar Kumar Kumar Kumar (
+step   2800/11445  loss 3.130  lr 5.33e-04  gnorm 0.17  84k tok/s  eta 904 min  19.5 GB
+step   2850/11445  loss 3.074  lr 5.30e-04  gnorm 0.17  84k tok/s  eta 899 min  19.5 GB
+step   2900/11445  loss 3.079  lr 5.28e-04  gnorm 0.17  84k tok/s  eta 894 min  19.5 GB
+step   2950/11445  loss 3.088  lr 5.25e-04  gnorm 0.18  84k tok/s  eta 888 min  19.5 GB
+step   3000/11445  loss 3.040  lr 5.23e-04  gnorm 0.17  84k tok/s  eta 883 min  19.5 GB
+  val te_wiki 2.753  en_simplewiki 2.731  te_latn_sangraha 2.633  te_latn_more 2.642  te_romanized 2.924  te_romanized_more 3.047  panchangam 0.207  panchangam_more 0.205  te_sangraha 3.267  te_sangraha_extra 3.307  te_sangraha_more 3.288  mix 3.057
+   > రేపు హైదరాబాద్‌లో ఉండాల్సి వస్తుంది. / అసలైన 2010లో అంతర్జాతీయ ప్రయాణాల కోసం హైదరాబాద్ అంతర్జాతీయ విమాన ప్రయాణాలకు అనుమతి లభించింది. 2010లో ఇండియన్ ఎయిర్‌క్రాఫ్
+   > తెలుగు భాషాభేదం, 'అంటే ఏ భాషను వాడాలో, ఏ భాషను వాడాలో' అనే 'అంటే ఏ భాషను వాడాలో' అనే 'దేశీ భాష' (స్వరాన్ని ఎలా
+   > ఈరోజు తిథి రీత్యా తన జీవితమంతా దైవదర్శనానికై అంకితం చేసినట్లుంటుంది. / అందుకే మన ప్రాచీన సాహిత్యం గురించి మనకి తెలుసు. / అయితే ఈ రోజుకి మన ప్రాచీన సాహిత్యంపై మీ
+   > ee roju tharvata mitimeerina paristhitini gurtinchaali. / shri ke. narsimhayya chaudari : adhyaka, i sabhaloe mukhyamanth
+   > The capital of India, most of which are the Category 2 (Census and state capital of India). / The Census and state capital of India is . The country is divided 
+step   3050/11445  loss 3.064  lr 5.20e-04  gnorm 0.18  84k tok/s  eta 877 min  19.5 GB
+step   3100/11445  loss 3.109  lr 5.17e-04  gnorm 0.18  84k tok/s  eta 873 min  19.5 GB
+step   3150/11445  loss 2.999  lr 5.15e-04  gnorm 0.17  84k tok/s  eta 867 min  19.5 GB
+step   3200/11445  loss 3.073  lr 5.12e-04  gnorm 0.17  84k tok/s  eta 862 min  19.5 GB
+step   3250/11445  loss 3.002  lr 5.09e-04  gnorm 0.16  84k tok/s  eta 856 min  19.5 GB
+  val te_wiki 2.655  en_simplewiki 2.744  te_latn_sangraha 2.613  te_latn_more 2.603  te_romanized 2.909  te_romanized_more 3.052  panchangam 0.203  panchangam_more 0.203  te_sangraha 3.177  te_sangraha_extra 3.328  te_sangraha_more 3.306  mix 3.063
+   > రేపు హైదరాబాద్‌లో జరగనున్న ఈ కార్యక్రమంలో పాల్గొనడానికి సినీ, రాజకీయ ప్రముఖుల ఆహ్వానం అందివచ్చింది. రేపు సాయంత్రం 4 గంటలకు (బుధవారం) ఆంధ్రప్రదేశ్ ముఖ్యమంత్రి నా
+   > తెలుగు భాషాభిమానులందరి అభిప్రాయాలనూ తెలుసుకుందామని, అయితే, భాషపై పట్టు సాధించడం కష్టమనే ఉద్దేశంతో ఆయన ఈ నిర్ణయం తీసుకున్నట్లు తెలిసింది. / ఈ నిర్ణయం వెనుక కారణా
+   > ఈరోజు తిథి, నక్షత్రంతో కూడిన తేదీనే ఉంది. ఆ రోజు సూర్య భగవానుడు, శని భగవానుడు తిథిని, నక్షత్రాన్ని బట్టి సూర్య భగవానుడు, శని భగవానుడు, శని
+   > ee roju varaku ratri chinnaari ratri bogillo challabadutundi. / padihenu gantala taruvata, chinnari oka bhojanaala tharvata thana
+   > The capital of India and the state of Crimea was founded on the 1997 Islamic Revolution. / It ended the Ganges in 2008, and the area of G
+step   3300/11445  loss 2.979  lr 5.06e-04  gnorm 0.17  84k tok/s  eta 851 min  19.5 GB
+step   3350/11445  loss 3.098  lr 5.03e-04  gnorm 0.17  84k tok/s  eta 846 min  19.5 GB
+step   3400/11445  loss 3.105  lr 5.00e-04  gnorm 0.18  84k tok/s  eta 841 min  19.5 GB
+step   3450/11445  loss 3.030  lr 4.97e-04  gnorm 0.17  84k tok/s  eta 835 min  19.5 GB
+step   3500/11445  loss 3.084  lr 4.94e-04  gnorm 0.17  84k tok/s  eta 830 min  19.5 GB
+  val te_wiki 2.712  en_simplewiki 2.700  te_latn_sangraha 2.601  te_latn_more 2.589  te_romanized 2.912  te_romanized_more 2.981  panchangam 0.201  panchangam_more 0.202  te_sangraha 3.194  te_sangraha_extra 3.300  te_sangraha_more 3.278  mix 3.039
+   > రేపు హైదరాబాద్‌లో పర్యటించనున్నారు. / శ్రీకాంత్ రెడ్డి మాట్లాడుతూ "నాకు ఈ కథ చెప్పడం జరిగింది. ఈ సినిమా తరువాత నేను హైదరాబాద్ లో షూటింగ్ మొదలుపెట్టాను. అక్కడి న
+   > తెలుగు భాషను ఉపయోగిస్తోంది. ఈ భాషను పదజాలం, సాహిత్యం, జీవనం, సంగీతం, సంగీతం తదితర అంశాలను మేళవించి రూపొందించిన వారు. వీటిలో భాగంగా, 1960 సంవత్సరం, నవంబరు నెలలో 
+   > ఈరోజు తిథి కావడంతో ఈ రోజు శుభవార్త వింటారు.
+   > ee roju oka prantam vestunnadi. adi tanu kashtapadina tharvaatha lokal aaphrikan loni krishnapeta vembadi jalla kendram
+   > The capital of India. In 2012, the Nepalese population was 9,637.4 people per km². This is an altitude of 1104 met
+step   3550/11445  loss 3.014  lr 4.91e-04  gnorm 0.17  84k tok/s  eta 824 min  19.5 GB
+step   3600/11445  loss 3.005  lr 4.88e-04  gnorm 0.16  84k tok/s  eta 819 min  19.5 GB
+step   3650/11445  loss 3.046  lr 4.85e-04  gnorm 0.17  84k tok/s  eta 814 min  19.5 GB
+step   3700/11445  loss 3.019  lr 4.82e-04  gnorm 0.16  84k tok/s  eta 809 min  19.5 GB
+step   3750/11445  loss 2.970  lr 4.79e-04  gnorm 0.16  84k tok/s  eta 804 min  19.5 GB
+  val te_wiki 2.755  en_simplewiki 2.669  te_latn_sangraha 2.585  te_latn_more 2.586  te_romanized 2.900  te_romanized_more 2.951  panchangam 0.198  panchangam_more 0.200  te_sangraha 3.194  te_sangraha_extra 3.310  te_sangraha_more 3.259  mix 3.026
+   > రేపు హైదరాబాద్‌లో జరిగే ఈ ప్రదర్శనకు భారత పార్లమెంటు సభ్యులను ఆహ్వానించినప్పుడు, ఈ ప్రదర్శనకు భారత రాష్ట్రపతి, ఆంధ్రప్రదేశ్ ప్రభుత్వ ప్రధాన కార్యదర్శులు, రాజ్యస
+   > తెలుగు భాషానువాదము / వాఙ్మయమున నీనామము ప్రాచీన గ్రంథములలో నేదైన నొకయంశము నైనను దెలియ కుండుటయేకాక, తెలుఁగునందలి భాష
+   > ఈరోజు తిథి, నక్షత్రా నికి, నక్షత్రానికి - నక్షత్రాలకి, నక్షత్రానికి - నక్షత్రాలకు, నక్షత్రానికి - నక్షతాలకు - నక్షత్రాలకి, నక్షత్రానికి - నక్షత్రాలు, నక్షత్రాలక
+   > ee roju rojuku sumaaru 20 vela rupayalu kharchichustaaru. kharchu roo. 3. 70 lakshalu avuthundi. migilina ru. 1
+   > The capital of India. / Voter Tribe - Bharata Culture & Legislative Assembly
+step   3800/11445  loss 3.042  lr 4.76e-04  gnorm 0.16  84k tok/s  eta 798 min  19.5 GB
+step   3850/11445  loss 2.968  lr 4.73e-04  gnorm 0.17  84k tok/s  eta 793 min  19.5 GB
+step   3900/11445  loss 2.967  lr 4.69e-04  gnorm 0.16  84k tok/s  eta 788 min  19.5 GB
+step   3950/11445  loss 2.986  lr 4.66e-04  gnorm 0.17  84k tok/s  eta 782 min  19.5 GB
+step   4000/11445  loss 3.005  lr 4.63e-04  gnorm 0.17  84k tok/s  eta 777 min  19.5 GB
+  val te_wiki 2.698  en_simplewiki 2.636  te_latn_sangraha 2.560  te_latn_more 2.557  te_romanized 2.851  te_romanized_more 2.980  panchangam 0.198  panchangam_more 0.199  te_sangraha 3.173  te_sangraha_extra 3.259  te_sangraha_more 3.249  mix 3.009
+   > రేపు హైదరాబాద్‌లోనైతే, ఇంకొన్ని రోజులూ ఆంధ్రా-ఒడిశా - ఆంధ్రా-ఒడిశా రాష్ట్రాలలోనూ తెలంగాణాలోను, ఆంధ్రాలోను, మైసూరు, తమిళనాడు, కేరళ
+   > తెలుగు భాష, సంస్కృతి, సాహిత్యానికి చెందిన చాలా మంది ప్రముఖులు కూడా తెలుగును, సంస్కృతం, సంస్కృతం, హిందీ, బెంగాలీ భాషల్లోకి అనువదించారు. / అతి ముఖ్యమైనది తెలుగు మ
+   > ఈరోజు తిథి (పవిత్రమైన ) రోజు. ఈ రోజు నేడే లక్ష్మీ నారాయణులు, లక్ష్మీ నారాయణులను పూజిస్తారు. ఈ రోజు లక్ష్మీ నారాయణులను పూజించాలి. లక్ష్మీ నారాయణులకు పూజ చేస్తే, 
+   > ee roju nanukonnadu. intloone pelliki siddhamgaa undagane manasulo kanapadindi. tanakuga tanu pellhi chesanu ani haam
+   > The capital of India. / The province of Haryana is the fourth most populated province. Its capital is the Sufi tribe. The province of Haryana is the headquarter
+step   4050/11445  loss 3.025  lr 4.60e-04  gnorm 0.16  84k tok/s  eta 772 min  19.5 GB
+step   4100/11445  loss 2.951  lr 4.56e-04  gnorm 0.18  84k tok/s  eta 767 min  19.5 GB
+step   4150/11445  loss 2.979  lr 4.53e-04  gnorm 0.17  84k tok/s  eta 762 min  19.5 GB
+step   4200/11445  loss 3.013  lr 4.50e-04  gnorm 0.17  84k tok/s  eta 756 min  19.5 GB
+step   4250/11445  loss 2.957  lr 4.46e-04  gnorm 0.17  84k tok/s  eta 751 min  19.5 GB
+  val te_wiki 2.711  en_simplewiki 2.670  te_latn_sangraha 2.580  te_latn_more 2.579  te_romanized 2.816  te_romanized_more 2.942  panchangam 0.194  panchangam_more 0.195  te_sangraha 3.150  te_sangraha_extra 3.253  te_sangraha_more 3.247  mix 3.008
+   > రేపు హైదరాబాద్‌లో జరగబోయే మ్యాచ్ అనంతరం విరాట్ కోహ్లీ తన ట్విటర్ ఖాతా ద్వారా అభిమానులతో సంప్రదింపులు జరుపుతాడు. ఈ సందర్భంగా ఆయన తన అభిప్రాయాలను వెల్లడిస్తాడు. /
+   > తెలుగు భాష నేర్చుకొని, ఆ తర్వాత తెలుగు భాషా ప్రావీణ్యం సంపాదించినవాడు. ఈ పద్యాలు తెలుగు భాషకి ఎంత ముఖ్యమో ఈ పద్యాలు కూడా తెలుగు భాషకి ఎంత అవసరమో, తెలుగుకీ అంతే 
+   > ఈరోజు తిథి వార నక్షత్రంతో కలిసి వస్తుంది. / ఈరోజు మీ జీవిత భాగస్వామితో కలిసి కొన్ని దూర ప్రయాణాలు చేస్తారు. వ్యాపారులకు లాభాలు వస్తాయి. ఈరోజు వృత్తి, ఉద్యోగాలలో
+   > ee roju manaku kanipistundhi. / pillalu koodaa pallhu tinkunte aharam tiskuntaru. deeniwalla aharam enthoo manchidhi
+   > The capital of India. / The Kashmir Mahmudritha Temple is one of the most important is the royalty in Pakistan. / Kashmi Mahmudritha
+step   4300/11445  loss 2.971  lr 4.43e-04  gnorm 0.16  84k tok/s  eta 746 min  19.5 GB
+step   4350/11445  loss 2.987  lr 4.39e-04  gnorm 0.17  84k tok/s  eta 740 min  19.5 GB
+step   4400/11445  loss 2.942  lr 4.36e-04  gnorm 0.16  84k tok/s  eta 735 min  19.5 GB
+step   4450/11445  loss 2.997  lr 4.32e-04  gnorm 0.18  84k tok/s  eta 730 min  19.5 GB
+step   4500/11445  loss 2.943  lr 4.29e-04  gnorm 0.17  84k tok/s  eta 725 min  19.5 GB
+  val te_wiki 2.653  en_simplewiki 2.644  te_latn_sangraha 2.553  te_latn_more 2.547  te_romanized 2.861  te_romanized_more 2.898  panchangam 0.193  panchangam_more 0.194  te_sangraha 3.131  te_sangraha_extra 3.216  te_sangraha_more 3.210  mix 2.975
+   > రేపు హైదరాబాద్‌లో నిర్వహించనుంది.
+   > తెలుగు భాషను అవహేళన చేస్తూ, ఒక భాషకు మరో భాషగా ఉన్నదని, అది అనాది అని, అది ఒక భాషతో ముడిపెట్టడాన్ని సహృదయతతో నిరసించారు. ఇది బాధాకరమైనదని,
+   > ఈరోజు తిథి నక్షత్రంతో ప్రారంభమవుతుంది. ఈరోజు లక్ష్మీ అష్టోత్తర పారాయణం చేసుకోండి. / ఈ రాశిలో జన్మించిన స్త్రీ, పురుషులకు ఈ రోజు ఆరోగ్యం మెరుగుపడుతుంది. ఈరోజు ఆర
+   > ee roju roju yi ani chepputaadu. ikada maa daggara unna tamdri daggara edo raao kadhu. randi dhaamaa
+   > The capital of India / The Ottomata, the largest city in the country in 2500 BC. / The Port of Chola (Compassionate)
+step   4550/11445  loss 3.007  lr 4.25e-04  gnorm 0.18  84k tok/s  eta 719 min  19.5 GB
+step   4600/11445  loss 2.999  lr 4.22e-04  gnorm 0.17  84k tok/s  eta 714 min  19.5 GB
+step   4650/11445  loss 2.968  lr 4.18e-04  gnorm 0.17  84k tok/s  eta 709 min  19.5 GB
+step   4700/11445  loss 2.925  lr 4.15e-04  gnorm 0.17  84k tok/s  eta 704 min  19.5 GB
+step   4750/11445  loss 2.949  lr 4.11e-04  gnorm 0.17  84k tok/s  eta 699 min  19.5 GB
+  val te_wiki 2.631  en_simplewiki 2.633  te_latn_sangraha 2.545  te_latn_more 2.549  te_romanized 2.833  te_romanized_more 2.888  panchangam 0.193  panchangam_more 0.194  te_sangraha 3.139  te_sangraha_extra 3.238  te_sangraha_more 3.196  mix 2.965
+   > రేపు హైదరాబాద్‌లో జరిగే జింఖానా గ్రౌండ్స్‌కు చేరుకుని, జింఖానా మైదానం మీదుగా జింఖానా మైదానానికి చేరి, అక్కడనే రన్నింగ్ చేసే రన్నింగ్ ట్రాక్‌కు చేరుకుని,
+   > తెలుగు భాష్యం. / పేర్లు: ఆంధ్ర, ఆంధ్ర, కళింగ, పాండితి, ఆంధ్ర, తక్షశిల, చత్తీస్‌గఢ్, కేరళ. / నామవాచకం: ఆంధ్ర, కళ
+   > ఈరోజు తిథి రోజున 1921లో హంసలదీవిలో ఈ రోజున ఈ విధంగా పండుగ జరుపుకుంటారు. / మకర సంక్రాంతి. . . . . . . . . . ! / అశ్వారావాక
+   > ee roju ante adi kobbari noone leda pandlu kuura pai mani. a kobbari noone mukkala jabitha, mariyu ee sandarbhamlo
+   > The capital of India / South India – Sixth Century / South India – Howard Gordon / South India – Frederick Williams / Major League Baseball League (
+step   4800/11445  loss 2.905  lr 4.07e-04  gnorm 0.17  84k tok/s  eta 694 min  19.5 GB
+step   4850/11445  loss 2.959  lr 4.04e-04  gnorm 0.18  84k tok/s  eta 689 min  19.5 GB
+step   4900/11445  loss 2.944  lr 4.00e-04  gnorm 0.17  84k tok/s  eta 684 min  19.5 GB
+step   4950/11445  loss 2.912  lr 3.96e-04  gnorm 0.17  84k tok/s  eta 678 min  19.5 GB
+step   5000/11445  loss 2.959  lr 3.93e-04  gnorm 0.17  84k tok/s  eta 673 min  19.5 GB
+  val te_wiki 2.672  en_simplewiki 2.599  te_latn_sangraha 2.536  te_latn_more 2.514  te_romanized 2.800  te_romanized_more 2.880  panchangam 0.190  panchangam_more 0.194  te_sangraha 3.100  te_sangraha_extra 3.192  te_sangraha_more 3.168  mix 2.939
+   > రేపు హైదరాబాద్‌లో జరిగే ఒలింపిక్స్‌కు భారత రాష్ట్రపతి ద్రౌపది ముర్ము హాజరు కానున్నారు. ఈ మేరకు భారత హైకమిషన్ విడుదల చేసిన ఓ ప్రకటనలో, భారతదేశ పతకం ఎల్లప్పుడూ ప్
+   > తెలుగు భాషను, సంస్కృతిని పెంపొందించుకోవడం ద్వారా సమాజంలో జరిగే మార్పులను స్వీకరించడం కోసం, సమాజాన్ని చైతన్యవంతం చేయడం కోసం, ప్రజల్ని చైతన్యవంతుల్ని చేసి, వారి మ
+   > ఈరోజు తిథి, నక్షత్రం కారణంగా ఈ రోజు, ఈ రాశి వారికి అదృష్టం బాగా కలిసి వస్తుంది. ఈ రాశి వారికి ఈరోజు అనుకూలంగా ఉంటుంది. ఈరోజు మీరు ఆర్థికంగా నష్టపోవచ్చు. మీ ఆర్థ
+   > ee roju raathri nidrapotunna oa mahilha sanchalanam srushtinchindi. intaku a mahilha evaroo kadhu. . . . . . . . ? / p
+   > The capital of India. Also, it is the third most powerful and most important center of the state. The total number of people is about 500 of them. / The governm
+step   5050/11445  loss 2.919  lr 3.89e-04  gnorm 0.18  84k tok/s  eta 667 min  19.5 GB
+step   5100/11445  loss 2.954  lr 3.85e-04  gnorm 0.16  84k tok/s  eta 662 min  19.5 GB
+step   5150/11445  loss 2.899  lr 3.82e-04  gnorm 0.17  84k tok/s  eta 657 min  19.5 GB
+step   5200/11445  loss 2.925  lr 3.78e-04  gnorm 0.17  84k tok/s  eta 652 min  19.5 GB
+step   5250/11445  loss 2.939  lr 3.74e-04  gnorm 0.17  84k tok/s  eta 647 min  19.5 GB
+  val te_wiki 2.676  en_simplewiki 2.596  te_latn_sangraha 2.515  te_latn_more 2.521  te_romanized 2.790  te_romanized_more 2.874  panchangam 0.192  panchangam_more 0.191  te_sangraha 3.085  te_sangraha_extra 3.210  te_sangraha_more 3.163  mix 2.936
+   > రేపు హైదరాబాద్‌లో. / 2018 ఆగస్టులో, ఈ సంస్థ ఫిఫా ప్రపంచ ఫుట్‌బాల్ టోర్నమెంట్‌లో పాల్గొంటున్నట్లు ప్రకటించింది; 2019 ఫిఫా ప్రపంచ కప్‌ టోర్నమెంట్ ప్రారంభానికి
+   > తెలుగు భాషకు ప్రత్యేక విశిష్టత కలిగి వుంటుంది."తెలుగు" అన్న పదానికి సమానమైన అర్థం, అందం, రుచి, అందం అన్నవి ఈ పదానికి ప్రత్యేకం. / శ్రీ కృష్ణదేవరాయల కాలంలోని రామ
+   > ఈరోజు తిథి, తిథి వారములు ఇహలోకములో అనేకము, సమస్తము, సమస్తమును, అంతమును, అంతమును, సకలమును, అన్నింటిని, అన్నింటిని, అన్ని విధముల, సమస్తమును,
+   > ee roju sukhadurgamlo velle velle rootloo bhadhratha erpaddaru.
+   > The capital of India / Gandhi Nagaland (Godavari) / Maharashtra Brahman Pandit Bharat Jodo
+step   5300/11445  loss 2.965  lr 3.70e-04  gnorm 0.18  84k tok/s  eta 641 min  19.5 GB
+step   5350/11445  loss 2.939  lr 3.67e-04  gnorm 0.17  84k tok/s  eta 636 min  19.5 GB
+step   5400/11445  loss 2.871  lr 3.63e-04  gnorm 0.17  84k tok/s  eta 631 min  19.5 GB
+step   5450/11445  loss 2.885  lr 3.59e-04  gnorm 0.17  84k tok/s  eta 626 min  19.5 GB
+step   5500/11445  loss 2.971  lr 3.55e-04  gnorm 0.17  84k tok/s  eta 621 min  19.5 GB
+  val te_wiki 2.544  en_simplewiki 2.586  te_latn_sangraha 2.506  te_latn_more 2.507  te_romanized 2.794  te_romanized_more 2.851  panchangam 0.189  panchangam_more 0.189  te_sangraha 3.094  te_sangraha_extra 3.185  te_sangraha_more 3.184  mix 2.942
+   > రేపు హైదరాబాద్‌లో నిర్వహించనున్నారు. 2023 జూలై 1న ఈ సినిమా విడుదల కానుంది. / "క్రియేటివ్ డైరెక్టర్ క్రిష్" సినిమాని క్రిష్‌ ప్రొడక్షన్స్ పతాకంపై మహేష్ కర్పూల్‌ 
+   > తెలుగు భాషను మాతృభాషగా భావించడం ద్వారా తమ జాతీయ భాషగా దేశభాషగా రూపొందాలని ఆకాంక్షించారు. / 1972లో అమెరికా, 1975లో కెనడా, 1976లో యునైటెడ్
+   > ఈరోజు తిథి, వార, నక్షత్రాలు ఒకే రకమైనవి. ఈ రోజు మీరు కొన్ని ప్రతికూల పరిస్థితులను ఎదుర్కోవలసి ఉంటుంది. మీ తెలివితేటలకు ఇతరుల నుండి సహాయం అందుతుంది. మీ తెలివితేట
+   > ee roju aphisu nundi bayataku velle radigina walluu kaabatti. . vamda rupaylu inkaa chellinchaali. / prapanch
+   > The capital of India. It is the capital of the Republic of India. / Besides the Himalayas, the Buddhism used to be one of the most important religions in the wo
+step   5550/11445  loss 2.941  lr 3.52e-04  gnorm 0.17  84k tok/s  eta 615 min  19.5 GB
+step   5600/11445  loss 2.927  lr 3.48e-04  gnorm 0.18  84k tok/s  eta 610 min  19.5 GB
+step   5650/11445  loss 2.945  lr 3.44e-04  gnorm 0.17  84k tok/s  eta 605 min  19.5 GB
+step   5700/11445  loss 2.877  lr 3.40e-04  gnorm 0.17  84k tok/s  eta 600 min  19.5 GB
+step   5750/11445  loss 2.928  lr 3.37e-04  gnorm 0.18  84k tok/s  eta 595 min  19.5 GB
+  val te_wiki 2.589  en_simplewiki 2.558  te_latn_sangraha 2.498  te_latn_more 2.492  te_romanized 2.755  te_romanized_more 2.849  panchangam 0.189  panchangam_more 0.190  te_sangraha 3.048  te_sangraha_extra 3.189  te_sangraha_more 3.175  mix 2.934
+   > రేపు హైదరాబాద్‌లో పర్యటించనున్నాడు. / 2001 ఏప్రిల్ 2న, అమెరికా పర్యటనలో భాగంగా, జార్జ్‌యాష్‌, "క్రికెట్‌ మ్యాచ్‌ ప్రపంచకప్‌" తొలి రోజు ఆటను
+   > తెలుగు భాషను ఆదరించిన వారిలో ప్రముఖుడు, తెలుగునేలపై ఒక ప్రత్యేకతను సంతరించుకున్న గాయకుడు ఘంటసాల వేంకటేశ్వరరావు. తెలుగు చలనచిత్ర రంగంలో గొప్ప గొప్ప గాయకులను, సంగ
+   > ఈరోజు తిథి సందర్భంగా తిథి రోజున తిథి రోజున శివలింగంపై శివలింగాన్ని ప్రతిష్ఠించాలని పండితులు చెబుతున్నారు. తిథి దేవిని తర్పణ సమయంలో మాత్రమే ఎందుకు పూజిస్తారు, తి
+   > ee roju mimmalni melukoni choodamucheyabadindanta. ika thalli chachchina tindicheyyabovadamu, kani bhojanam
+   > The capital of India. It covers an area of . / The Kalabai Darikhand Mali is a tributary of the Ghariwalah. It is in Kal
+step   5800/11445  loss 2.965  lr 3.33e-04  gnorm 0.17  84k tok/s  eta 589 min  19.5 GB
+step   5850/11445  loss 2.923  lr 3.29e-04  gnorm 0.17  84k tok/s  eta 584 min  19.5 GB
+step   5900/11445  loss 2.930  lr 3.25e-04  gnorm 0.17  84k tok/s  eta 579 min  19.5 GB
+step   5950/11445  loss 2.894  lr 3.21e-04  gnorm 0.18  84k tok/s  eta 574 min  19.5 GB
+step   6000/11445  loss 2.901  lr 3.18e-04  gnorm 0.17  84k tok/s  eta 569 min  19.5 GB
+  val te_wiki 2.608  en_simplewiki 2.549  te_latn_sangraha 2.486  te_latn_more 2.492  te_romanized 2.786  te_romanized_more 2.831  panchangam 0.186  panchangam_more 0.186  te_sangraha 3.094  te_sangraha_extra 3.177  te_sangraha_more 3.173  mix 2.933
+   > రేపు హైదరాబాద్‌లో జరగనున్న 14వ అంతర్జాతీయ బాలల చలన చిత్రోత్సవంలో పాల్గొనేందుకు ఆంధ్రప్రదేశ్ రాష్ట్ర ముఖ్యమంత్రి నారా చంద్రబాబునాయుడు ఈ క్రింది విధంగా ఆహ్వానించా
+   > తెలుగు భాషలోని ఉత్తమమైన పదాలను ఎంపిక చేసుకుని తెలుగు పాఠకులతో పంచుకోండి. / మీ భాషలోని ఉత్తమ పదాలను ఎంపిక చేసుకుని, వాటిని మీ దగ్గర ఉన్న మీ స్మార్ట్ ఫోన్ లేదా ల్
+   > ఈరోజు తిథి పంచాంగం చూసుకొని, శ్రవణం చెయ్యండి. / మకర రాశిఃఈరోజు అనుకోని శుభవార్తలు. / ఈరోజు బాగుంటుంది. ఈరోజు వ్యాపారస్తులు బాగా లాభాలు పొందుతారు. మీరు అనుకున్న
+   > ee roju. . dadapu pvr staart gaaa mumbai wellipotundi. deenlo soshal meediyaalo hal chal cheesthoondi. mari ee
+   > The capital of India. / Priests from the government
+step   6050/11445  loss 2.921  lr 3.14e-04  gnorm 0.17  84k tok/s  eta 563 min  19.5 GB
+step   6100/11445  loss 2.902  lr 3.10e-04  gnorm 0.17  84k tok/s  eta 558 min  19.5 GB
+step   6150/11445  loss 2.902  lr 3.06e-04  gnorm 0.24  84k tok/s  eta 553 min  19.5 GB
+step   6200/11445  loss 2.875  lr 3.03e-04  gnorm 0.17  84k tok/s  eta 548 min  19.5 GB
+step   6250/11445  loss 2.855  lr 2.99e-04  gnorm 0.17  84k tok/s  eta 542 min  19.5 GB
+  val te_wiki 2.612  en_simplewiki 2.561  te_latn_sangraha 2.490  te_latn_more 2.469  te_romanized 2.727  te_romanized_more 2.770  panchangam 0.185  panchangam_more 0.185  te_sangraha 3.069  te_sangraha_extra 3.197  te_sangraha_more 3.150  mix 2.914
+   > రేపు హైదరాబాద్‌లో జరుగబోయే భారత జాతీయ క్రికెట్ జట్టుకోసం టీమిండియా జట్టుతో ఆడనుంది. ఈ విషయాన్ని క్రికెట్ ఆస్ట్రేలియా ప్రకటించింది. ఇండియా-ఎ, ఇండియా-ఎ జట్ల మధ్య 
+   > తెలుగు భాషలోనూ, హిందీ లాంగ్వేజెస్లోనూ చాలా మంది భామలపై లైంగిక ఆరోపణలు వచ్చాయి. అందులో కొన్ని మాత్రమే ప్రస్తుతం తెలుగులో వెలుగు చూస్తున్నాయి. / ఈ అమ్మడు గురించి 
+   > ఈరోజు తిథి(24 జనవరి, 2023) సందర్భంగా ఉదయం 11. 40 గంటలకు. . / వాస్తు శాస్త్రం ప్రకారం ఇంట్లో ఎలాంటి మార్పులు చేసుకున్నా. . ఏ దిశలో దిండు ఉంచాలి.
+   > ee roju ocche pooja kaaryakramaaniki thamanu taamu todpadatantho patu maji darsakulu, karyakartalu, sahiti sibbandi
+   > The capital of India.
+step   6300/11445  loss 2.893  lr 2.95e-04  gnorm 0.17  84k tok/s  eta 537 min  19.5 GB
+step   6350/11445  loss 2.900  lr 2.91e-04  gnorm 0.19  84k tok/s  eta 532 min  19.5 GB
+step   6400/11445  loss 2.898  lr 2.88e-04  gnorm 0.17  84k tok/s  eta 527 min  19.5 GB
+step   6450/11445  loss 2.906  lr 2.84e-04  gnorm 0.18  84k tok/s  eta 521 min  19.5 GB
+step   6500/11445  loss 2.924  lr 2.80e-04  gnorm 0.19  84k tok/s  eta 516 min  19.5 GB
+  val te_wiki 2.640  en_simplewiki 2.530  te_latn_sangraha 2.479  te_latn_more 2.453  te_romanized 2.737  te_romanized_more 2.826  panchangam 0.184  panchangam_more 0.185  te_sangraha 3.044  te_sangraha_extra 3.146  te_sangraha_more 3.124  mix 2.894
+   > రేపు హైదరాబాద్‌లో జరిగే ప్రపంచ తెలుగు మహాసభల ముగింపు సందర్భంగా ఈ సినిమా ప్రీరిలీజ్ వేడుకను నిర్వహించనున్నారు. తెలంగాణ సాంస్కృతిక శాఖ కార్యదర్శి ఎస్. సుందర్ రాజు
+   > తెలుగు భాషను నేర్చుకొన్నారు. చిన్ననాటి నుంచే ఇంగ్లీషులో మాట్లాడేవారు. అక్కడక్కడ హిందీ, గుజరాతీ పదాలు సులభంగా పాడేవారు. / ఇంగ్లిష్, ఫ్రెంచి, ఫ్రెంచి, హిందూస్థానీ
+   > ఈరోజు తిథి (దిన ఫలాలు) / రాశులను బట్టి వారి దిన ఫలాలను తెలుసుకోవాలనే కుతూహలం మనలో చాలా మందికి ఉంటుంది. ముఖ్యంగా ప్రతి ఒక్కరికీ తమ తమ జన్మ రాశిని బట్టి ఈవాళ ఎవరి
+   > ee roju vaari pillalanu choosi navvutaaru. / katha siks pheel kaawataaniki kaaranam vaaru baagaa sannihitamgaa untaaru. vaarilo kondari
+   > The capital of India. It is the largest city in the Indian state of Uttar Pradesh.
+step   6550/11445  loss 2.849  lr 2.76e-04  gnorm 0.17  84k tok/s  eta 511 min  19.5 GB
+step   6600/11445  loss 2.875  lr 2.73e-04  gnorm 0.17  84k tok/s  eta 506 min  19.5 GB
+step   6650/11445  loss 2.897  lr 2.69e-04  gnorm 0.18  84k tok/s  eta 501 min  19.5 GB
+step   6700/11445  loss 2.858  lr 2.65e-04  gnorm 0.17  84k tok/s  eta 495 min  19.5 GB
+step   6750/11445  loss 2.817  lr 2.62e-04  gnorm 0.17  84k tok/s  eta 490 min  19.5 GB
+  val te_wiki 2.619  en_simplewiki 2.549  te_latn_sangraha 2.468  te_latn_more 2.463  te_romanized 2.700  te_romanized_more 2.809  panchangam 0.184  panchangam_more 0.183  te_sangraha 3.066  te_sangraha_extra 3.149  te_sangraha_more 3.129  mix 2.896
+   > రేపు హైదరాబాద్‌లో తన కుటుంబంతో కలిసి గడిపారు. ఆ రోజులను ఆయన పలు పుస్తకాలను రాశారు.
+   > తెలుగు భాషను ప్రేమిస్తే, ప్రేమిస్తే మాత్రం దానికి విలువ ఇవ్వకుండా, ప్రేమించడం ఎంతవరకు సబబు? / ఇది ఒక పెద్ద సమస్య, మనం ఈ విషయాన్ని చర్చించుకుని తీరాలి. మన పూర్వీ
+   > ఈరోజు తిథి (15-18-2019) / ఈరోజు ఉత్తరాదికీ, ఉత్తరాదికీ వర్తమానం (14-18-2019) / మేష
+   > ee roju raatri gopuram daggara durgamma pooja chesevaraku akkada undalsina avasyakaramaina sdhalamloe bhaktulu neetini sa
+   > The capital of India. Its population estimate is over 32,600,555 people. The Indian state of Timor is the national capital of Timor. / The country had an
+step   6800/11445  loss 2.842  lr 2.58e-04  gnorm 0.17  84k tok/s  eta 485 min  19.5 GB
+step   6850/11445  loss 2.895  lr 2.54e-04  gnorm 0.18  84k tok/s  eta 479 min  19.5 GB
+step   6900/11445  loss 2.895  lr 2.51e-04  gnorm 0.18  84k tok/s  eta 474 min  19.5 GB
+step   6950/11445  loss 2.906  lr 2.47e-04  gnorm 0.18  84k tok/s  eta 469 min  19.5 GB
+step   7000/11445  loss 2.880  lr 2.44e-04  gnorm 0.18  84k tok/s  eta 464 min  19.5 GB
+  val te_wiki 2.615  en_simplewiki 2.528  te_latn_sangraha 2.457  te_latn_more 2.455  te_romanized 2.707  te_romanized_more 2.821  panchangam 0.180  panchangam_more 0.183  te_sangraha 3.056  te_sangraha_extra 3.170  te_sangraha_more 3.086  mix 2.868
+   > రేపు హైదరాబాద్‌లో జరిగే 12వ ప్రపంచ మహిళా క్రికెట్ లీగ్ టోర్నమెంట్‌కు హాజరుకావాల్సి ఉంది. / 2019–20 రంజీ ట్రోఫీలో ముంబైపై ముంబై ఇండియన్స్‌కు ఆడిన ఏకైక వికెట్ కీప
+   > తెలుగు భాష కోసం పోరాడిన ప్రతి ఒక్కరి గుండె చప్పుడు ఈ ఒక్క కవిత. తెలంగాణాలో ఒక శకం ప్రారంభమైన తర్వాత తెలంగాణ భాషలో ఒక సరికొత్త ప్రక్రియ వెలుగుచూసింది. ఆ తరువాత భ
+   > ఈరోజు తిథి, నక్షత్రాలు, నక్షత్రాలు, తారలు, ఈరోజంతా మీకు అనుకూలంగా ఉంటుంది. మీ వ్యక్తిత్వం, తెలివితేటలు వృద్ధి చెందుతాయి. ఈరోజు మీరు చేసే పనులు, చేసే పనులపై పూర్
+   > ee roju raatri 8 gantala nunchi 10. 30 varaku jargina horulo oa vyakti vaahanam doosukelluthoo vahananiki mundu bhagamlo kurchoni
+   > The capital of India.
+step   7050/11445  loss 2.902  lr 2.40e-04  gnorm 0.18  84k tok/s  eta 459 min  19.5 GB
+step   7100/11445  loss 2.837  lr 2.37e-04  gnorm 0.18  84k tok/s  eta 454 min  19.5 GB
+step   7150/11445  loss 2.883  lr 2.33e-04  gnorm 0.17  84k tok/s  eta 448 min  19.5 GB
+step   7200/11445  loss 2.887  lr 2.29e-04  gnorm 0.19  84k tok/s  eta 443 min  19.5 GB
+step   7250/11445  loss 2.909  lr 2.26e-04  gnorm 0.19  84k tok/s  eta 438 min  19.5 GB
+  val te_wiki 2.550  en_simplewiki 2.506  te_latn_sangraha 2.448  te_latn_more 2.441  te_romanized 2.691  te_romanized_more 2.795  panchangam 0.181  panchangam_more 0.181  te_sangraha 3.048  te_sangraha_extra 3.141  te_sangraha_more 3.126  mix 2.887
+   > రేపు హైదరాబాద్‌లో, ఫిబ్రవరి 28న గాంధీనగర్ లో, ఫిబ్రవరి 29న హైదరాబాద్ లో, ఫిబ్రవరి 30న హైదరాబాద్‌లో నిర్వహించనున్న ఒక అంతర్జాతీయ సదస్సుకు హాజరవుతారు. / జాతీయ విద
+   > తెలుగు భాషను కూడా నేర్చుకునేందుకు వీలుగా 1969లో కేంద్ర ప్రభుత్వం "హిందూ మతంలో భాషను మాత్రమే బోధించే" విధానాన్ని ప్రవేశపెట్టింది. తెలుగు, సంస్కృతం, హిందీ, కన్నడ 
+   > ఈరోజు తిథి,వార, నక్షత్రం, ధనస్సు, ధనస్సు రాశివారు దూరపు బంధువులు నుండి శుభవార్త వింటారు. / మేష రాశిః- ఈ రోజు మిత్రుల సహాయ సహకారాలు అందుతాయి. ఆరోగ్యం చాల
+   > ee roju udayam bhakthulaku ryali nirvahinchaalani suuchinchaaru. alaagae raatri 9 gantala nunchi saayantram 6 gantala varku ryali nirvahinchalani polis
+   > The capital of India.
+step   7300/11445  loss 2.886  lr 2.22e-04  gnorm 0.18  84k tok/s  eta 433 min  19.5 GB
+step   7350/11445  loss 2.865  lr 2.19e-04  gnorm 0.18  84k tok/s  eta 427 min  19.5 GB
+step   7400/11445  loss 2.841  lr 2.16e-04  gnorm 0.18  84k tok/s  eta 422 min  19.5 GB
+step   7450/11445  loss 2.831  lr 2.12e-04  gnorm 0.18  84k tok/s  eta 417 min  19.5 GB
+step   7500/11445  loss 2.844  lr 2.09e-04  gnorm 0.18  84k tok/s  eta 412 min  19.5 GB
+  val te_wiki 2.525  en_simplewiki 2.494  te_latn_sangraha 2.453  te_latn_more 2.441  te_romanized 2.688  te_romanized_more 2.756  panchangam 0.179  panchangam_more 0.180  te_sangraha 3.020  te_sangraha_extra 3.118  te_sangraha_more 3.104  mix 2.868
+   > రేపు హైదరాబాద్‌లో జరిగే తెలంగాణ విమోచన దినోత్సవం, తెలంగాణ ప్రభుత్వ అధికారిక వెబ్‌సైట్. / 10 జూన్ 2020లో, ఈ వెబ్సైట్‌ను తెలంగాణ ప్రభుత్వం పునరుద్ధరించింది. / తెల
+   > తెలుగు భాషాభివృద్ధికి తోడ్పడాలి. / 2. మనది - మనది - మనది / మనది - మనది అని రెండు భాగాలుగా విభజిం చాలి. ఒక భాగానికి మన భాష, రెండో భాగ
+   > ఈరోజు తిథి 2:47, 2022\nమీకు ఈ రోజు చాలా ముఖ్యమైనది. మీరు చాలా బిజీగా ఉంటారు. ఎందుకంటే ఈ రోజు మీరు మీ ప్రణాళిక మరియు కార్యకలపాలను ఒకదానిని మరొకటి
+   > ee roju tvittani thappi padipoyaaru. / raitulu, tamaku sambandhinchina pannulanu theesukoovadaaniki vudyogulu, vyaapaarulu,
+   > The capital of India was a landslide. / This area was called the Hindu state of India. The area was converted by the Hindu Purusha. The Hindu
+step   7550/11445  loss 2.806  lr 2.05e-04  gnorm 0.17  84k tok/s  eta 407 min  19.5 GB
+step   7600/11445  loss 2.809  lr 2.02e-04  gnorm 0.18  84k tok/s  eta 401 min  19.5 GB
+step   7650/11445  loss 2.865  lr 1.99e-04  gnorm 0.17  84k tok/s  eta 396 min  19.5 GB
+step   7700/11445  loss 2.810  lr 1.95e-04  gnorm 0.18  84k tok/s  eta 391 min  19.5 GB
+step   7750/11445  loss 2.864  lr 1.92e-04  gnorm 0.19  84k tok/s  eta 386 min  19.5 GB
+  val te_wiki 2.594  en_simplewiki 2.489  te_latn_sangraha 2.443  te_latn_more 2.424  te_romanized 2.710  te_romanized_more 2.743  panchangam 0.176  panchangam_more 0.179  te_sangraha 3.013  te_sangraha_extra 3.130  te_sangraha_more 3.109  mix 2.872
+   > రేపు హైదరాబాద్‌లో జరిగే తెలంగాణ జాతీయ సమైక్యతా వజ్రోత్సవాల వేడుకల్లో పాల్గొనాలని సీఎం కేసీఆర్ ఆహ్వాన పత్రికను అందజేశారు. ఈ వేడుకల్లో మంత్రులు, ఎమ్మెల్యేలు, ఎమ్మ
+   > తెలుగు భాషలోనే మాట్లాడాలన్నా.. భాషను పూర్తిగా మరచిపోవాలన్నా.. తెలుగు భాష ప్రభావం పెరగాలి. అప్పుడే భాషా సమగ్ర స్వరూపం తెలుస్తుంది. భాషాభివృద్ధి చెందుతుంది. ఆ భాష
+   > ఈరోజు తిథి. 2. 02. 03 . / ఈ రోజు మేష రాశి వారు ఆత్మవిశ్వాసంతో ఉంటారు. మీ శక్తి కూడా పెరుగుతుంది. కానీ మీరు మీ జీవితంలో కష్ట సమయాల్లో కూడా విజయం సాధించడానికి ప్ర
+   > ee roju raathri padi gantala taruvaata, oka sarafaraa steinless steel kaagitam mariyu oka pedda gaaju daaram mariyu ooka pedda pyki aaph
+   > The capital of India. The United Kingdom was a part of a British Empire. The other big cities around the world were in the British Empire. The government of Mod
+step   7800/11445  loss 2.788  lr 1.89e-04  gnorm 0.18  84k tok/s  eta 381 min  19.5 GB
+step   7850/11445  loss 2.803  lr 1.86e-04  gnorm 0.17  83k tok/s  eta 376 min  19.5 GB
+step   7900/11445  loss 2.778  lr 1.83e-04  gnorm 0.18  83k tok/s  eta 371 min  19.5 GB
+step   7950/11445  loss 2.809  lr 1.79e-04  gnorm 0.18  84k tok/s  eta 366 min  19.5 GB
+step   8000/11445  loss 2.877  lr 1.76e-04  gnorm 0.18  84k tok/s  eta 360 min  19.5 GB
+  val te_wiki 2.561  en_simplewiki 2.488  te_latn_sangraha 2.439  te_latn_more 2.429  te_romanized 2.666  te_romanized_more 2.731  panchangam 0.178  panchangam_more 0.178  te_sangraha 3.025  te_sangraha_extra 3.121  te_sangraha_more 3.028  mix 2.816
+   > రేపు హైదరాబాద్‌లో జరగనున్న అంతర్జాతీయ క్రికెట్ మ్యాచ్ ఆడబోతున్నాడు. / ఈనెల 12, 13, 19 తేదీల్లో నాగ్‌పూర్‌లో జరిగే ఇండియన్ ప్రీమియర్ లీగ్ (ఐపిఎల్) మ్యాచ్‌కు ఎంపి
+   > తెలుగు భాషలోనే మాట్లాడేవారికి. / ఇవేమీ తెలియనివారు తమతమ మత గ్రంథములలో కూడా "మతం మతంగా" / ఏదో తెలియనివారికీ" అనే పదాలను తొలగించి / విమ
+   > ఈరోజు తిథి 29.07.2019. ఈరోజు రోహిణి నక్షత్రంలో సూర్యుడు మేష రాశిలో సంచరించును. ఈ రాశివారు తమ పుట్టిన నక్షత్రమును అనుసరించి తిథి, వారము,
+   > ee roju tananu kalchi champina daarunangaa hathya cheshaaru. intlo unna samayamlo saayamthoo satheesh o pakkintilo unna ammayini baagaa gaman
+   > The capital of India / Tiras, the Indian state of Tamil Nadu / Tirupathi, the Indian state of Bhutan / Tirumala, Mahabharata,
+step   8050/11445  loss 2.804  lr 1.73e-04  gnorm 0.18  84k tok/s  eta 354 min  19.5 GB
+step   8100/11445  loss 2.801  lr 1.70e-04  gnorm 0.18  84k tok/s  eta 349 min  19.5 GB
+step   8150/11445  loss 2.827  lr 1.67e-04  gnorm 0.19  84k tok/s  eta 344 min  19.5 GB
+step   8200/11445  loss 2.777  lr 1.64e-04  gnorm 0.18  84k tok/s  eta 339 min  19.5 GB
+step   8250/11445  loss 2.805  lr 1.61e-04  gnorm 0.19  84k tok/s  eta 333 min  19.5 GB
+  val te_wiki 2.513  en_simplewiki 2.468  te_latn_sangraha 2.426  te_latn_more 2.415  te_romanized 2.661  te_romanized_more 2.746  panchangam 0.177  panchangam_more 0.178  te_sangraha 3.001  te_sangraha_extra 3.082  te_sangraha_more 3.088  mix 2.849
+   > రేపు హైదరాబాద్‌లో నిర్వహించాలని ప్రణాళికలు వేశారు. / 1996 జూలైలో విజయవాడలో ఈ కార్యక్రమం మొదలైంది. 2001 నవంబరు 26న విజయవాడ, ఎన్టీఆర్ మధ్యన, జనవరి 14న, విజయవాడలో 
+   > తెలుగు భాషకు కూడా సముచిత స్థానం కల్పించడం కోసం అనేక ప్రయత్నాలు జరిగాయి. కానీ అది ఫలించలేదు. / అయినప్పటికీ, ఈ విధంగా తెలుగు భాషకు అనేక రకాలైన అవార్డులు రావడం జరి
+   > ఈరోజు తిథి 13. / మేషరాశి :ఈరోజు కార్యజయం. ఆర్థికంగా బాగుంటుంది. మిత్రులతో కలిసి ఆనందంగా గడుపుతారు. ప్రయాణాలు అనుకూలిస్తాయి. ధనలాభం. అప్పుల విషయంలో జాగ్రత్తగా
+   > ee roju awatharaniki baground lo kemeraa mundhu chupina 'chalenjing' aney masaalaa pachchadanam choosi kallaku
+   > The capital of India. Its name is derived from the Indian Ocean, which is the only region where the Sahara dams are found. / The population is almost half of In
+step   8300/11445  loss 2.760  lr 1.58e-04  gnorm 0.18  84k tok/s  eta 328 min  19.5 GB
+step   8350/11445  loss 2.825  lr 1.55e-04  gnorm 0.19  84k tok/s  eta 323 min  19.5 GB
+step   8400/11445  loss 2.897  lr 1.52e-04  gnorm 0.18  84k tok/s  eta 318 min  19.5 GB
+step   8450/11445  loss 2.779  lr 1.50e-04  gnorm 0.19  84k tok/s  eta 313 min  19.5 GB
+step   8500/11445  loss 2.881  lr 1.47e-04  gnorm 0.18  84k tok/s  eta 307 min  19.5 GB
+  val te_wiki 2.633  en_simplewiki 2.469  te_latn_sangraha 2.413  te_latn_more 2.420  te_romanized 2.654  te_romanized_more 2.741  panchangam 0.174  panchangam_more 0.175  te_sangraha 3.026  te_sangraha_extra 3.137  te_sangraha_more 3.071  mix 2.845
+   > రేపు హైదరాబాద్‌లో జరగనున్న అంతర్జాతీయ మహిళల బాడ్మింటన్ టోర్నమెంట్‌లో పాల్గొననుంది. / 2023 ఫిబ్రవరి 22న ముంబైలో జరిగిన బాడ్మింటన్ మహిళల బాడ్మింటన్ ఆసియా ఈవెంట
+   > తెలుగు భాషలోని కొన్ని ప్రయోగాలు పరిశీలిస్తే - తెలుగు కథ- కథన సంప్రదాయాన్ని చక్కగా పోషించిన తీరు స్పష్టంగా తెలుస్తుంది. ఆ కథల్లోని భాష, ఆ కథలోని కథనాన్ని, ఆ కథలో
+   > ఈరోజు తిథి 13:07 PM\nమేషరాశి : ఈరోజు వ్యాపారాలు లాభిస్తాయి !\nమేషరాశి : ఈరోజు ఖర్చులు పెరుగుతాయి !\nజో 19:0
+   > ee roju roeju batikuntaaru. kaabatti.. ee roju kudaa tee pikchar ane vishayaanni selekt chesukovali. / 1. ee roju th
+   > The capital of India. The name is derived from the Kalvakonda and Banjarah Railway which the railways stopped. The two railways cross the Path Dyn
+step   8550/11445  loss 2.833  lr 1.44e-04  gnorm 0.18  84k tok/s  eta 302 min  19.5 GB
+step   8600/11445  loss 2.808  lr 1.41e-04  gnorm 0.19  84k tok/s  eta 297 min  19.5 GB
+step   8650/11445  loss 2.815  lr 1.39e-04  gnorm 0.18  84k tok/s  eta 292 min  19.5 GB
+step   8700/11445  loss 2.831  lr 1.36e-04  gnorm 0.18  84k tok/s  eta 287 min  19.5 GB
+step   8750/11445  loss 2.805  lr 1.33e-04  gnorm 0.18  84k tok/s  eta 281 min  19.5 GB
+  val te_wiki 2.521  en_simplewiki 2.473  te_latn_sangraha 2.423  te_latn_more 2.398  te_romanized 2.671  te_romanized_more 2.749  panchangam 0.175  panchangam_more 0.175  te_sangraha 2.993  te_sangraha_extra 3.078  te_sangraha_more 3.095  mix 2.853
+   > రేపు హైదరాబాద్‌లో జరిగే సిబిఎస్‌ఎల్‌ఏ మహిళా కళాశాల వార్షికోత్సవానికి రావాలని ప్రధాని నరేంద్ర మోడీ తనను ఆహ్వానించారని అన్నారు. సిబిఎస్‌ఎల్‌ఏ మహిళా కళాశాల వార్షిక
+   > తెలుగు భాషావిశేషాలు" అనేవి పైదిక నిఘంటువులోను, తెలుగు నిఘంటువులోను వాడబడుతున్నవి- "అడవి భాషావిశేషాలు" అన్న పదబంధాన్ని బట్టి
+   > ఈరోజు తిథి 8.31. / మేషం (అశ్విని, భరణి, కృత్తిక 1) :ఆన్లైన్ షాపింగ్ చేస్తారు. ఈ రోజు కుటుంబపరంగా సమస్యలు పరిష్కారమవుతాయి. కుటుంబ సభ్యుల
+   > ee roju udayam nundi 10. 30 varaku ee siitla kosam empika prakriyanu praarambhinchindi. / mottham 7292 vahanala kosam siitla
+   > The capital of India / There are no land in India, including the coasts of India and the coastal area of Pakistan / The land of Bhutia, including the Waheed Riv
+step   8800/11445  loss 2.730  lr 1.31e-04  gnorm 0.18  84k tok/s  eta 276 min  19.5 GB
+step   8850/11445  loss 2.819  lr 1.28e-04  gnorm 0.19  84k tok/s  eta 271 min  19.5 GB
+step   8900/11445  loss 2.834  lr 1.26e-04  gnorm 0.18  84k tok/s  eta 266 min  19.5 GB
+step   8950/11445  loss 2.793  lr 1.23e-04  gnorm 0.18  84k tok/s  eta 261 min  19.5 GB
+step   9000/11445  loss 2.805  lr 1.21e-04  gnorm 0.18  84k tok/s  eta 255 min  19.5 GB
+  val te_wiki 2.514  en_simplewiki 2.471  te_latn_sangraha 2.406  te_latn_more 2.400  te_romanized 2.650  te_romanized_more 2.756  panchangam 0.174  panchangam_more 0.175  te_sangraha 2.969  te_sangraha_extra 3.078  te_sangraha_more 3.078  mix 2.841
+   > రేపు హైదరాబాద్‌లో జరిగే ఓ కార్యక్రమంలో మాట్లాడుతూ, "ఈ కార్యక్రమం కోసం నేను ఎంతో ఆసక్తిగా ఎదురుచూస్తున్నాను. ఇది మా మొదటి మహిళా ఐఏఎస్, ఐపీఎస్ అధికారిణి, ప్రభుత్వ
+   > తెలుగు భాషలన్నిటికీ సమాన అవకాశాలు కల్పించాలనే ఉద్దేశంతో 2008లో కేంద్ర, రాష్ట్రప్రభుత్వాలు రూపొందించిన ఈ-గవర్నెన్స్ విధానాన్ని తెలంగాణ ప్రభుత్వం అమల్లోకి తీసుకొచ
+   > ఈరోజు తిథి,వార, నక్షత్ర,వృషభ, మిథున,వృశ్చిక రాశుల వారికి. ఈరోజు గ్రహాల రాశి ఫలాలు. ఈరోజు ధన, వస్తులాభాలు. / మిథున రాశి (
+   > ee roju enugu banthulaku chaavu. . ruchikaramaina pachchalla dabbaalu. . / thaajaagaa oka yuvakudu antha goppa dabbaa kosam edh
+   > The capital of India. It is famous for its tanks. In 2000 the Talug people were killed. / The Miracon Boundary was built in the area of the D
+step   9050/11445  loss 2.767  lr 1.19e-04  gnorm 0.19  84k tok/s  eta 250 min  19.5 GB
+step   9100/11445  loss 2.854  lr 1.16e-04  gnorm 0.18  84k tok/s  eta 245 min  19.5 GB
+step   9150/11445  loss 2.828  lr 1.14e-04  gnorm 0.19  84k tok/s  eta 240 min  19.5 GB
+step   9200/11445  loss 2.755  lr 1.12e-04  gnorm 0.18  84k tok/s  eta 234 min  19.5 GB
+step   9250/11445  loss 2.765  lr 1.09e-04  gnorm 0.18  84k tok/s  eta 229 min  19.5 GB
+  val te_wiki 2.511  en_simplewiki 2.419  te_latn_sangraha 2.421  te_latn_more 2.391  te_romanized 2.602  te_romanized_more 2.732  panchangam 0.172  panchangam_more 0.173  te_sangraha 2.998  te_sangraha_extra 3.089  te_sangraha_more 3.057  mix 2.824
+   > రేపు హైదరాబాద్‌లో ఉంటే మంచిదని, అలా చేస్తేనే పార్టీ ఎదుగుతుందని చెప్పారు.
+   > తెలుగు భాష, అందులోనూ తెలుగువాళ్ళపై ఉన్న ఈగ వాలలేదు. / అసలు ఈ భాషకు ఎంత ప్రాముఖ్యత ఉంది ? / - ఈ భాషను మన తెలుగువారు తెలుగు భాషగా గుర్తించి గౌరవించడం జరిగింది. / 
+   > ఈరోజు తిథి ప్రకారం ఆదివారం ఉదయం 10:30 గంటలకు ఉ. 5:40 కు పుట్టింటి నుంచి బయలు దేరుతుంది. రాత్రి 8. 30 గంటలకు 11. 545 కి. మీ
+   > ee roju roejuku peruguthunnayi. udayam mdhyaahnam varakuu galulu veestunnaa raatri padi gantalake pucchukuntunnaayi.
+   > The capital of India. / The following is a list of the state's cities. / Scottish National Defence Force / Scottish National Defence Force
+step   9300/11445  loss 2.808  lr 1.07e-04  gnorm 0.18  84k tok/s  eta 224 min  19.5 GB
+step   9350/11445  loss 2.771  lr 1.05e-04  gnorm 0.19  84k tok/s  eta 219 min  19.5 GB
+step   9400/11445  loss 2.822  lr 1.03e-04  gnorm 0.18  84k tok/s  eta 213 min  19.5 GB
+step   9450/11445  loss 2.856  lr 1.01e-04  gnorm 0.19  84k tok/s  eta 208 min  19.5 GB
+step   9500/11445  loss 2.827  lr 9.91e-05  gnorm 0.19  84k tok/s  eta 203 min  19.5 GB
+  val te_wiki 2.575  en_simplewiki 2.418  te_latn_sangraha 2.388  te_latn_more 2.390  te_romanized 2.634  te_romanized_more 2.700  panchangam 0.173  panchangam_more 0.173  te_sangraha 3.007  te_sangraha_extra 3.089  te_sangraha_more 3.040  mix 2.813
+   > రేపు హైదరాబాద్‌లో ఉంటుంది. ఇది జాతీయ రహదారి 35 నుండి 10 కి.మీ. దూరంలో, జాతీయ రహదారి 506 నుండి 606 కి.మీ దూరంలో ఉంది. / జమ్మూ కాశ్మీర్ రాష్ట్ర రాజధాని శ్రీనగర్
+   > తెలుగు భాషను మాట్లాడేవారు. తెలుగులోకి అనువాదం చేయడమే కాకుండా, ఇంగ్లీషులో అనువదించిందే "ఇంగ్లీషు మాట్లాడు! ". కాని భాషను అర్థంచేసుకునే స్థాయిలో తెలుగు భాష లేదు.
+   > ఈరోజు తిథి, నక్షత్రాలను అనుసరించి ఈ రోజు ఏ విధమైనటువంటి శుభ ఫలితాలనిచ్చే రోజు. / సింహ రాశిః ఈరోజు ఈరాశి వారికి అనుకూలమైన ఫలితాలు వస్తాయి. ఈరోజు మీఇంట్లో సంతోషకర
+   > ee roju raathri padukuni undali. / narala kharchu dvara chaaala jagrathaga wyavaharinchali. idi balaheenamaina mariyu samarth
+   > The capital of India. The area is famous for its steel mills, and the railway station is also known for its mills. / The city is one of the largest cities in th
+step   9550/11445  loss 2.802  lr 9.72e-05  gnorm 0.19  84k tok/s  eta 198 min  19.5 GB
+step   9600/11445  loss 2.763  lr 9.53e-05  gnorm 0.18  84k tok/s  eta 193 min  19.5 GB
+step   9650/11445  loss 2.801  lr 9.34e-05  gnorm 0.18  84k tok/s  eta 187 min  19.5 GB
+step   9700/11445  loss 2.805  lr 9.16e-05  gnorm 0.18  84k tok/s  eta 182 min  19.5 GB
+step   9750/11445  loss 2.759  lr 8.99e-05  gnorm 0.18  84k tok/s  eta 177 min  19.5 GB
+  val te_wiki 2.494  en_simplewiki 2.459  te_latn_sangraha 2.398  te_latn_more 2.389  te_romanized 2.632  te_romanized_more 2.707  panchangam 0.173  panchangam_more 0.173  te_sangraha 2.984  te_sangraha_extra 3.063  te_sangraha_more 3.031  mix 2.805
+   > రేపు హైదరాబాద్‌లో పర్యటించనున్న ముఖ్యమంత్రి వైఎస్ జగన్ మోహన్ రెడ్డికి స్వాగతం పలకడానికి పెద్ద ఎత్తున అభిమానులు తరలి వచ్చారు. / ఇవన్నీ ఒక ఎత్తయితే, జగన్ మోహన్ రె
+   > తెలుగు భాషల నన్నింటిని సష్టించిన మహాకవి శ్రీశ్రీ. ఈయన తన కవిత్వంలో తెలుగు వారి సాహిత్యాన్ని, తెలుగు వారి సాహిత్యాన్ని, తెలుగు వారి సాహిత్యాన్ని, తెలుగువారి జీవి
+   > ఈరోజు తిథి 3:26 AM\nసూర్య రాశి ఫలాలు 2020 అక్టోబర్ 05:12\nసూర్య రాశి ఫలాలు 2020 అక్టోబర్ 05:12\nసూర్య
+   > ee roju rojuki padi gantalu panichaesae vaaree. kaanie mudu nimishaala paatu nadichee varu karuvutho badhapaduthunnaaru. dintho
+   > The capital of India. He is the son of Premier of India (the other king of India) from 1521 to 1528. / He is the first Premier of India to
+step   9800/11445  loss 2.755  lr 8.82e-05  gnorm 0.19  84k tok/s  eta 172 min  19.5 GB
+step   9850/11445  loss 2.884  lr 8.65e-05  gnorm 0.18  84k tok/s  eta 167 min  19.5 GB
+step   9900/11445  loss 2.855  lr 8.49e-05  gnorm 0.19  84k tok/s  eta 161 min  19.5 GB
+step   9950/11445  loss 2.798  lr 8.34e-05  gnorm 0.19  84k tok/s  eta 156 min  19.5 GB
+step  10000/11445  loss 2.809  lr 8.18e-05  gnorm 0.18  84k tok/s  eta 151 min  19.5 GB
+  val te_wiki 2.507  en_simplewiki 2.431  te_latn_sangraha 2.390  te_latn_more 2.377  te_romanized 2.611  te_romanized_more 2.686  panchangam 0.170  panchangam_more 0.171  te_sangraha 2.970  te_sangraha_extra 3.055  te_sangraha_more 3.068  mix 2.825
+   > రేపు హైదరాబాద్‌లో, రేపు 19.00 నాటికి, 25-26 జూన్, 2023 మధ్య. / జూలై 21, 2018 నాటికి, 25.000
+   > తెలుగు భాష పై మీ అభిప్రాయాలు కామెంట్స్ లో తెలియచేయండి.
+   > ఈరోజు తిథి 9:40 PM\nహాలీవుడ్ లెవల్లో దూసుకుపోతున్న సినిమా 'మిథునం'\nపసిఫిక్ దీవిలో భారీ భూకంపం\nనేపాల్ భూకంపం... 6
+   > ee roju aayaa praantaalaku pakkane unna prantalaku velli aayaa sthalaalanu parisilinchi anvayinchi veelainanni chotla pranhaalhika
+   > The capital of India.
+step  10050/11445  loss 2.803  lr 8.04e-05  gnorm 0.19  84k tok/s  eta 146 min  19.5 GB
+step  10100/11445  loss 2.790  lr 7.90e-05  gnorm 0.19  84k tok/s  eta 140 min  19.5 GB
+step  10150/11445  loss 2.842  lr 7.76e-05  gnorm 0.18  84k tok/s  eta 135 min  19.5 GB
+step  10200/11445  loss 2.723  lr 7.63e-05  gnorm 0.19  84k tok/s  eta 130 min  19.5 GB
+step  10250/11445  loss 2.747  lr 7.50e-05  gnorm 0.18  84k tok/s  eta 125 min  19.5 GB
+  val te_wiki 2.570  en_simplewiki 2.436  te_latn_sangraha 2.393  te_latn_more 2.369  te_romanized 2.641  te_romanized_more 2.707  panchangam 0.170  panchangam_more 0.172  te_sangraha 2.988  te_sangraha_extra 3.080  te_sangraha_more 3.078  mix 2.837
+   > రేపు హైదరాబాద్‌లో జరుగుతుంది. / షాద్‌నగర్ నుండి 5 కి.మీ. దూరంలో ఉన్న ఒక చిన్న గ్రామం, ఇది మండల కేంద్రమైన ఫిరంగిపురం నుండి 2 కి. మీ. దూరం లోను, సమీప పట్టణమైన హైద
+   > తెలుగు భాషకు, ఆచార వ్యవహారాలకు భంగం కలగకుండా, ప్రజలభాషలోకి అనువదింపజేసి, తెలుగు భాషను సుసంపన్నం చేయడంలో శ్రీశ్రీ, శ్రీశ్రీ, శ్రీశ్రీ, శ్రీశ్రీ వంటి మహనీయ
+   > ఈరోజు తిథి 13 జూన్ 2022 ఆదివారం రాత్రి 12:24 గంటల వరకు ఉంటుంది. ఈరోజున కేతుపూజించాలి. / ఈరోజు రాహువును పూజించాలి. / ఈరోజు రాహువును పూజ
+   > ee roju maathrame. ayite, meeru aneeka mailuraallu, meemu meeku nijamga cheppalante, vaatini chaalaaa tappudu gamyasthaanaalaku teesuk
+   > The capital of India. / Gandhee is the main language spoken by Muslims, Muslims and Muslims. The main language of Gandhi is the Gandhinagar language.
+step  10300/11445  loss 2.775  lr 7.38e-05  gnorm 0.18  84k tok/s  eta 119 min  19.5 GB
+step  10350/11445  loss 2.777  lr 7.26e-05  gnorm 0.19  84k tok/s  eta 114 min  19.5 GB
+step  10400/11445  loss 2.817  lr 7.15e-05  gnorm 0.18  84k tok/s  eta 109 min  19.5 GB
+step  10450/11445  loss 2.826  lr 7.04e-05  gnorm 0.18  84k tok/s  eta 104 min  19.5 GB
+step  10500/11445  loss 2.757  lr 6.94e-05  gnorm 0.19  84k tok/s  eta 99 min  19.5 GB
+  val te_wiki 2.597  en_simplewiki 2.444  te_latn_sangraha 2.400  te_latn_more 2.378  te_romanized 2.625  te_romanized_more 2.690  panchangam 0.171  panchangam_more 0.171  te_sangraha 2.969  te_sangraha_extra 3.055  te_sangraha_more 3.035  mix 2.807
+   > రేపు హైదరాబాద్‌లో. / 1944లో భారత జాతీయ కాంగ్రెస్ (ఐన) పార్టీ స్థాపించబడింది. 1943లో గాంధీజీని అరెస్టు చేసి రాజబహదూర్ బిరుదును ఇచ్చారు. / 1943
+   > తెలుగు భాషను నేర్చుకొని, దానిలోని మాధుర్యాన్ని గ్రహించి, దానికి తృప్తి పొందగలిగితే, అది కేవలం మానవజన్మకు లభించిన మహోపకారం మాత్రమే. ఈ మహాపురుషుని చరిత్ర మనకు ఈ ఉ
+   > ఈరోజు తిథి 22.04.2019\nపూర్వాభాద్ర 4:28 PM\nధనస్సు 4:20 PM\nమీకు కుజదోషం ఉన్నట్ట
+   > ee roju ooka nalaugu saarlu vamta cheyaalsina avsaram undani anduvalla aharamlo cherchukovadam marachipotarane nipunhulu
+   > The capital of India. It has the second largest population of the state of West Bengal.
+step  10550/11445  loss 2.751  lr 6.85e-05  gnorm 0.18  84k tok/s  eta 93 min  19.5 GB
+step  10600/11445  loss 2.843  lr 6.75e-05  gnorm 0.19  84k tok/s  eta 88 min  19.5 GB
+step  10650/11445  loss 2.796  lr 6.67e-05  gnorm 0.18  84k tok/s  eta 83 min  19.5 GB
+step  10700/11445  loss 2.789  lr 6.59e-05  gnorm 0.19  84k tok/s  eta 78 min  19.5 GB
+step  10750/11445  loss 2.815  lr 6.51e-05  gnorm 0.19  84k tok/s  eta 73 min  19.5 GB
+  val te_wiki 2.528  en_simplewiki 2.429  te_latn_sangraha 2.374  te_latn_more 2.372  te_romanized 2.606  te_romanized_more 2.696  panchangam 0.171  panchangam_more 0.169  te_sangraha 2.983  te_sangraha_extra 3.074  te_sangraha_more 3.049  mix 2.814
+   > రేపు హైదరాబాద్‌లో జరగనున్న ప్రపంచ తెలుగు మహాసభలకు అధ్యక్షత వహించనున్నారు. తెలుగు విశ్వవిద్యాలయం పూర్వ అధ్యక్షులు ఆచార్య ఎస్వీ కృష్ణారెడ్డి ఈ కార్యక్రమానికి అధ్య
+   > తెలుగు భాషలోనే, చాలా మంది సాహిత్య పరిశోధకులు, కవులు, అనువాదకులు కూడా వివిధ సాహిత్య ప్రక్రియల ద్వారా ప్రజలందరికీ అందుబాటు లో ఉండే విధంగా రచనలు చేస్తున్నారు. / ఈ 
+   > ఈరోజు తిథి 3:16 - శనివారం. ఆ రోజు కుజదోష ప్రభావాలు పూర్తిగా తొలగిపోతాయి. / "ఈ రోజు మేష రాశి వారికి ఉద్యోగ యోగం ఉంటుంది. ఈరోజు మీరు కుటుంబ సభ్యులతో సంతోషంగా గడుప
+   > ee roju dorakatam ledu. i visayam bayataku pote yadari jillaalo rebel emmelye kumarudiki avarainaa sayam andistara annadhi ipp
+   > The capital of India. The city has the largest towns with the same name. / Establishments in India / Districts of India / District of India
+step  10800/11445  loss 2.738  lr 6.44e-05  gnorm 0.19  84k tok/s  eta 67 min  19.5 GB
+step  10850/11445  loss 2.763  lr 6.38e-05  gnorm 0.19  84k tok/s  eta 62 min  19.5 GB
+step  10900/11445  loss 2.727  lr 6.32e-05  gnorm 0.18  84k tok/s  eta 57 min  19.5 GB
+step  10950/11445  loss 2.747  lr 6.26e-05  gnorm 0.19  84k tok/s  eta 52 min  19.5 GB
+step  11000/11445  loss 2.772  lr 6.21e-05  gnorm 0.19  84k tok/s  eta 46 min  19.5 GB
+  val te_wiki 2.511  en_simplewiki 2.411  te_latn_sangraha 2.385  te_latn_more 2.362  te_romanized 2.622  te_romanized_more 2.692  panchangam 0.171  panchangam_more 0.170  te_sangraha 2.966  te_sangraha_extra 3.048  te_sangraha_more 3.031  mix 2.799
+   > రేపు హైదరాబాద్‌లో జరుగబోయే అంతర్జాతీయ చలన చిత్రోత్సవంలో భారతదేశానికి ప్రాతినిధ్యం వహించాలనే ఉద్దేశంతో, అతను జాతీయ జట్టు కోసం జాతీయ జట్టుకు ప్రాతినిధ్యం వహించాడు
+   > తెలుగు భాషాభిమానులు, కవి పండితులు, భాషాభిమానులు, మేధావులు, కళాకారులు, విద్యావేత్తలు పాల్గొని తమ ప్రతిభా పాటవాలతో తెలుగువారి గుండెల్లో స్థానం సంపాదించుకున్నారు. 
+   > ఈరోజు తిథి 9:38 (అష్టమ శని, రాహువు, కేతువు, 11 తేదీ 19:30)\nకన్యారాశి : ఉద్యోగంలో అధికారుల ఆదరణ పెరుగుతుంది.
+   > ee roju roejuku perugutunna chedu vaiphalyam, chedu aahaaram, chedu laingika sambandham, chedu bhojanam, chedu waidyudu,
+   > The capital of India. It is the largest city in Southern India, according to the 2011 census. / Regular Indian Translation (India) / Religious
+step  11050/11445  loss 2.735  lr 6.17e-05  gnorm 0.19  84k tok/s  eta 41 min  19.5 GB
+step  11100/11445  loss 2.770  lr 6.13e-05  gnorm 0.18  84k tok/s  eta 36 min  19.5 GB
+step  11150/11445  loss 2.776  lr 6.09e-05  gnorm 0.18  84k tok/s  eta 31 min  19.5 GB
+step  11200/11445  loss 2.725  lr 6.06e-05  gnorm 0.18  84k tok/s  eta 26 min  19.5 GB
+step  11250/11445  loss 2.788  lr 6.04e-05  gnorm 0.19  84k tok/s  eta 20 min  19.5 GB
+  val te_wiki 2.489  en_simplewiki 2.428  te_latn_sangraha 2.367  te_latn_more 2.379  te_romanized 2.605  te_romanized_more 2.678  panchangam 0.169  panchangam_more 0.170  te_sangraha 2.943  te_sangraha_extra 2.986  te_sangraha_more 3.034  mix 2.796
+   > రేపు హైదరాబాద్‌లో జరిగే ఈ సమావేశంలో తెలంగాణ రాష్ట్ర ముఖ్యమంత్రి కల్వకుంట్ల చంద్రశేఖర రావు పాల్గొంటారు. 2016 జనవరి 17 న తెలంగాణ రాష్ట్ర సమితి (తెరాస) శాసనసభాపక్ష
+   > తెలుగు భాష, సాహిత్యం మరియు సాహిత్యం రెండింటిలోనూ అనేక రకాలైన మార్పులు చోటు చేసుకున్నాయి. ఈ మార్పులు కూడా 19వ శతాబ్దం యొక్క అత్యంత ముఖ్యమైన మార్పు మరియు ఒక నిర్ద
+   > ఈరోజు తిథి 7:37 (15-04-2021) / మిథునరాశి వారికి ఈరోజు పనులు తేలికగా పూర్తవుతాయి. ఉద్యోగస్తులకు పని ఒత్తిడి తగుతుంది. పిల్లల
+   > ee roju roeju bhayandolanaku guravutunnav. vinaasakaramaina sanghatana nepaul sainyamtho edurukaalpulato debbatindi. bush
+   > The capital of India. / The Indian national currency of India is the SANG. The population of India was 2,034 at the 2011 Census, 100
+step  11300/11445  loss 2.773  lr 6.02e-05  gnorm 0.19  84k tok/s  eta 15 min  19.5 GB
+step  11350/11445  loss 2.766  lr 6.01e-05  gnorm 0.19  84k tok/s  eta 10 min  19.5 GB
+step  11400/11445  loss 2.769  lr 6.00e-05  gnorm 0.18  84k tok/s  eta 5 min  19.5 GB
+step  11445/11445  loss 2.756  lr 6.00e-05  gnorm 0.19  84k tok/s  eta 0 min  19.5 GB
+  val te_wiki 2.555  en_simplewiki 2.368  te_latn_sangraha 2.384  te_latn_more 2.387  te_romanized 2.587  te_romanized_more 2.680  panchangam 0.169  panchangam_more 0.169  te_sangraha 2.935  te_sangraha_extra 3.046  te_sangraha_more 3.068  mix 2.821
+   > రేపు హైదరాబాద్‌లో ఉంటుంది. ఇక్కడ నుండి 15 కి.మీ.లు దూరంలో ఉన్న బద్ర్ - కార్వార్ ఎక్స్‌ప్రెస్ వే ఢిల్లీలో 2.5 కి.మీ, భువనేశ్వర్ - గోవా రాజధాని ఎక్స్‌ప్రెస్ వే లో
+   > తెలుగు భాషకి చెందిన ప్రముఖ కథా రచయితలలో ఒకరైన కాళీపట్నం రామారావు గారు 1921 లో ప్రచురించిన "యువోదయం" అనే కథా సంపుటికి అప్పటి ముఖ్య మంత్రి జవహర్లాల్ నెహ్రూ తొలి అ
+   > ఈరోజు తిథి బుధవారం రోహిణి నక్షత్రము 18 వృషభం / షష్ఠ రాశి ఫలాలు : ఈరోజు వృత్తి, వ్యాపారాలు, కుటుంబంలో శుభకార్యాలు జరుగుతాయి. శుభవార్తలు వింటారు, ఉద్యోగ విషయాలలో 
+   > ee roju sagam chematalu pattayi. mruti chendinatlu nirdhaarana kaagaa, chanipoyinatlu parikshalu dhruvikarinchayi. / mro padi mandh
+   > The capital of India / Madhya Pradesh: Madhya Pradesh / Satellite: Punjab / Madhya Pradesh: Gujarat
+done: step 11445, best val (mix) 2.796
+all done

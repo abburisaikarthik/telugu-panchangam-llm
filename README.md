@@ -6,12 +6,15 @@ A small Telugu language model, built from scratch, that answers Panchangam
 **Download the model:** [saikarthikabburi/telugu-panchangam-44m](https://huggingface.co/saikarthikabburi/telugu-panchangam-44m)
 on Hugging Face (84 MB, loads with `transformers`). The pretrained base model,
 before fine-tuning, is [saikarthikabburi/telugu-44m-base](https://huggingface.co/saikarthikabburi/telugu-44m-base).
+The 125M model, pretrained on 6B tokens on a rented GPU, answers more questions right (89% vs 82%):
+[saikarthikabburi/telugu-panchangam-125m-checkpoints](https://huggingface.co/saikarthikabburi/telugu-panchangam-125m-checkpoints)
+(PyTorch checkpoints for this project's code, [Stage 7](#result-the-125m-model)).
 Google's Gemma 4 E2B fine-tuned on the same conversations answers more questions right
 (92% vs 82%): [saikarthikabburi/telugu-panchangam-gemma4-e2b](https://huggingface.co/saikarthikabburi/telugu-panchangam-gemma4-e2b)
 (5.8 GB, [Stage 8](#stage-8-fine-tuning-a-pretrained-model-gemma-4-e2b)).
 The trimmed Gemma it was fine-tuned from, text only with a Telugu and English vocabulary, is
 [saikarthikabburi/gemma-4-e2b-te-trimmed](https://huggingface.co/saikarthikabburi/gemma-4-e2b-te-trimmed).
-All four are in one collection: [Telugu Panchangam LLM](https://huggingface.co/collections/saikarthikabburi/telugu-panchangam-llm).
+All five are in one collection: [Telugu Panchangam LLM](https://huggingface.co/collections/saikarthikabburi/telugu-panchangam-llm).
 
 ![The chat page answering a question in Telugu, one in Tenglish and one in English, with the engine call under each answer](docs/chat-screenshot.jpg)
 
@@ -19,11 +22,11 @@ All four are in one collection: [Telugu Panchangam LLM](https://huggingface.co/c
 |---|---|
 | 1. [Panchangam engine](#stage-1-panchangam-engine) (the tool) | done |
 | 2. [Telugu corpus and tokenizer](#stage-2-telugu-corpus-and-tokenizer) | done |
-| 3. [Pretrain a small Llama-style model](#stage-3-pretraining) (10M → 50M → 125M) | 10M, 44M done |
-| 4. [Teach it to call the engine](#stage-4-tool-use) (fine-tuning on generated conversations) | done (44M) |
+| 3. [Pretrain a small Llama-style model](#stage-3-pretraining) (10M → 50M → 125M) | 10M, 44M, 125M done |
+| 4. [Teach it to call the engine](#stage-4-tool-use) (fine-tuning on generated conversations) | done (44M, 125M) |
 | 5. [Evaluation](#stage-5-evaluation): hand-written questions, baselines, fluency, speed | done |
 | 6. [Serving](#stage-6-serving): HTTP API, streaming chat page, release bundle | done |
-| 7. [The 125M model on a rented GPU](#stage-7-the-125m-model-on-a-rented-gpu), round-3 fine-tuning data | scripts ready; round 3 done (44M) |
+| 7. [The 125M model on a rented GPU](#stage-7-the-125m-model-on-a-rented-gpu), round-3 fine-tuning data | done: 89% vs 82% correct, $45 |
 | 8. [Fine-tuning a pretrained model](#stage-8-fine-tuning-a-pretrained-model-gemma-4-e2b) (Gemma 4 E2B, trimmed vocabulary, QLoRA) | done: 92% vs 82% correct |
 
 ## Model architecture
@@ -967,11 +970,11 @@ the laptop's ([cloud/expected_tokens.json](cloud/expected_tokens.json)).
 curl -fsSL https://raw.githubusercontent.com/abburisaikarthik/telugu-panchangam-llm/main/cloud/setup.sh | bash
 cd /workspace/telugu-panchangam-llm        # or ~/telugu-panchangam-llm
 
-bash cloud/data.sh                         # 2. download, clean, tokenize (~1 h)
+bash cloud/data.sh                         # 2. download, clean, tokenize (27 min on 24 CPUs)
 bash cloud/bench.sh                        # 3. speed and memory per batch size (~5 min)
 
-export HF_TOKEN=...                        # 4. train (~24 h), with backups
-REPO=your-user/telugu-panchangam-125m-checkpoints BATCH=16 bash cloud/train.sh
+hf auth login                              # 4. train (~21 h on an A40), with backups
+REPO=your-user/telugu-panchangam-125m-checkpoints BATCH=32 bash cloud/train.sh
 tail -f logs/train.log
 ```
 
@@ -981,7 +984,7 @@ second process uploads it to a private Hugging Face repo, keeping one
 copy (older uploads are squashed). If the machine is lost, run the same
 steps on a new one: `train.sh` restores the checkpoint and continues.
 
-Settings: 524k tokens per step (16 sequences x 32 accumulation x 1024),
+Settings: 524k tokens per step (32 sequences x 16 accumulation x 1024 on the A40),
 11,445 steps, peak learning rate 6e-4 with 2% warmup and cosine decay to
 10%, AdamW with weight decay 0.1, bf16, `torch.compile` (Linux only).
 
@@ -1053,6 +1056,77 @@ The chat, the server, the release bundle and the
 [published model](https://huggingface.co/saikarthikabburi/telugu-panchangam-44m)
 now use round 3. In float16 it is right on the same 118 questions, and the
 Hugging Face version gives the same next token at every step.
+
+### Result: the 125M model
+
+GPUs were scarce: the A40, L40S and A100 on Vultr showed as unavailable
+for hours, and the A40 in London deployed on a retry. It cost $1.71 an hour
+(plus 18% tax), paid from the $250 credit Vultr gives new accounts.
+
+| Step | Time |
+|---|---:|
+| Download, clean and tokenize (4.51B distinct tokens; the older sources matched the laptop exactly) | 27 min |
+| Benchmark: batch 32 at 82k tokens/s (19 GB), 16 at 77k, 8 at 70k | 5 min |
+| Pretraining: 6B tokens, 11,445 steps, at 84k tokens/s | 20 h 40 min |
+| Round-3 fine-tune (same data and settings as the 44M) | 12 min |
+| Evaluation: 445 questions, 0.8 s per answer | 7 min |
+| **All of it, server to deletion** | **about 25 h, $45** |
+
+Loss on the same held-out windows as the 44M model
+([report](artifacts/eval/report.md)):
+
+| Text | small (44M) | base (125M) | Perplexity, 44M → 125M |
+|---|---:|---:|---:|
+| Telugu web text | 3.50 | **3.01** | 33 → 20 |
+| Telugu Wikipedia | 2.78 | **2.51** | 16 → 12 |
+| English | 2.64 | **2.44** | 14 → 11 |
+| Tenglish (Sangraha) | 2.73 | **2.39** | 15 → 11 |
+| Tenglish (romanized) | 3.14 | **2.60** | 23 → 13 |
+| Panchangam text | 0.22 | **0.17** | 1.2 → 1.2 |
+
+Its own validation mix fell from 3.43 at step 1,000 to 3.06 at step 3,000
+and 2.80 at step 11,250 (`best.pt`). Samples at the end (temperature 0.8):
+
+* **తెలుగు భాష**కి చెందిన ప్రముఖ కథా రచయితలలో ఒకరైన కాళీపట్నం రామారావు గారు 1921 లో ప్రచురించిన "యువోదయం" అనే కథా సంపుటికి…
+* **రేపు హైదరాబాద్‌లో** జరిగే ఈ సమావేశంలో తెలంగాణ రాష్ట్ర ముఖ్యమంత్రి కల్వకుంట్ల చంద్రశేఖర రావు పాల్గొంటారు…
+
+The sentences read like real Telugu news and literature, but the facts
+are still made up: the first goes on to have Jawaharlal Nehru, as "chief
+minister", release the 1921 book of a writer born in 1924.
+
+Fine-tuned on round 3 exactly like the 44M model, and asked the same questions:
+
+| Hand-written questions | 44M | 125M | Gemma 4 E2B |
+|---|---:|---:|---:|
+| Correct answer (119 with an answer) | 82% | 89% | **92%** |
+| Declined when it should (16) | 69% | 88% | **94%** |
+| No tool for chit-chat (10) | **100%** | 80% | **100%** |
+| Right language | 100% | 100% | 100% |
+| All 145 handled right | 118 (81%) | 128 (88%) | **134 (92%)** |
+| Validation, seen / unseen phrasings | 95% / 92% | **96% / 94%** | 94% / 91% |
+
+The bigger model is better at typos (75% vs 67%), follow-up context
+(80% vs 60%), date arithmetic (80% vs 70%) and romanized Telugu (90%
+vs 85%), and it declines Sydney, Ugadi and naming a baby, which the
+44M model answered (Ongole and Nalgonda are still swapped for known cities). Of its 17 mistakes, the new ones are small talk that
+gets a tool call ("Good evening!" got the day's good times, "ఈరోజు
+వార్తలు ఏమిటి?" got the whole Panchangam) and easy questions it declined
+("నేటి తిథి ఏది చెప్తారా?", "రాహుకాళం ఎప్పుడు"). Sunrise became sunset twice,
+and Christmas became today. Fine-tuning cost it about 0.1 of text loss
+(Telugu web text 3.01 → 3.12), still well below the 44M model's 3.50.
+
+Published as [saikarthikabburi/telugu-panchangam-125m-checkpoints](https://huggingface.co/saikarthikabburi/telugu-panchangam-125m-checkpoints):
+the fine-tuned model (`sft3-base/best.pt`), the pretrained one (`best.pt`),
+the last training state with its optimizer (`last.pt`), the tokenizer and
+the logs. They load with this project's code
+(`Agent(path, tokenizer=...)`), not `transformers`. Server logs:
+[artifacts/pretrain/base-a40/](artifacts/pretrain/base-a40/).
+
+```bash
+python -m telugu_llm.agent.round3                  # -> data/sft3 (3 min)
+python -m telugu_llm.agent.finetune --base checkpoints/base/best.pt --data data/sft3 --replay 1 --lr 1e-4 --epochs 1 --out checkpoints/sft3-base
+python -m telugu_llm.eval.run --models "base"
+```
 
 ## Stage 8: Fine-tuning a pretrained model (Gemma 4 E2B)
 
@@ -1199,9 +1273,10 @@ telugu_llm/
                        Hugging Face export and model card;
                        export_gemma.py, gemma_card.md, gemma_trimmed_card.md (Stage 8)
   pretrain/backup.py   Stage 7: checkpoint backup to a private Hugging Face repo
+  serve/hf_125m_card.md  Stage 7: the 125M model card
 cloud/                 Stage 7: setup, data, benchmark and training scripts
 artifacts/tokenizer/   trained tokenizers and report
-artifacts/pretrain/    training logs and settings
+artifacts/pretrain/    training logs and settings (base-a40/: the 125M run)
 artifacts/agent/       fine-tuning log, evaluation report
 artifacts/eval/        Stage 5 report and every model answer
 tests/

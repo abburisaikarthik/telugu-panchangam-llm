@@ -1,0 +1,23 @@
+  mix te_wiki              7.3%  read 4.00 times
+  mix en_simplewiki       11.7%  read 4.00 times
+  mix te_latn_sangraha     2.0%  read 0.55 times
+  mix te_latn_more         5.0%  read 0.34 times
+  mix te_romanized         3.0%  read 1.11 times
+  mix te_romanized_more    4.0%  read 0.38 times
+  mix panchangam           1.0%  read 0.92 times
+  mix panchangam_more      3.0%  read 0.92 times
+  mix te_sangraha          1.6%  read 0.44 times
+  mix te_sangraha_extra    6.0%  read 0.44 times
+  mix te_sangraha_more    55.4%  read 0.44 times
+model base: 122.7M params (110.1M without embeddings)
+training 2454M tokens = 74,896 steps x 32,768 tokens, peak lr 0.0006, device cuda
+step     50/74896  loss 8.935  lr 2.00e-05  gnorm 2.05  31k tok/s  eta 1326 min  19.0 GB
+step    100/74896  loss 7.999  lr 4.01e-05  gnorm 3.21  83k tok/s  eta 494 min  19.0 GB
+step    150/74896  loss 7.508  lr 6.01e-05  gnorm 2.06  82k tok/s  eta 498 min  19.0 GB
+  val te_wiki 7.362  en_simplewiki 6.963  te_latn_sangraha 7.369  te_latn_more 7.340  te_romanized 7.451  te_romanized_more 7.432  panchangam 3.232  panchangam_more 3.201  te_sangraha 7.785  te_sangraha_extra 7.802  te_sangraha_more 7.767  mix 7.411
+   > రేపు హైదరాబాద్‌లోేించ యనినన్ ఆగిక మ ఆనే తన్, 1997, ఒక, గువేు (యక, 398. / 1, / చుల
+   > తెలుగు భాష) (ుల, నాన్ని తనర. / , తన. / ఈతం, మరియు ఒకలు, ఆ యం, ము, ఈన, మక, ఈ విషయం, / 
+   > ఈరోజు తిథిి, 'క ఉంది. / -తలు, ఈినమాలు, ఇది, ఈ ఏడాది బికు, ఈ విషయం, ఈ పాట, ఈాత, 3, ఏ, మ మో
+   > ee rojued. / in. / isr maa, andaa. / anaisamlo redatiayaphaik, ssonu.
+   > The capital of India. / 7, 2000196, 19950:40, 1946798), 195, 1999520
+done: step 150, best val (mix) 7.411

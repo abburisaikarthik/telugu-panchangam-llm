@@ -34,6 +34,7 @@ from .scoring import (TIME_RE, declined, faithful, language_ok, score_answer, sc
 OUT = Path("artifacts/eval")
 MODELS = {  # name: (checkpoint, has the tool); the first is the main model
     "Gemma 4 E2B + tool, round 3": ("checkpoints/gemma-e2b-sft3/best", True),   # a LoRA adapter folder
+    "base + tool, round 3": ("checkpoints/sft3-base/best.pt", True),            # the 125M model (Stage 7)
     "small + tool, round 3": ("checkpoints/sft3-small/best.pt", True),
     "small + tool, round 2": ("checkpoints/sft2-small/best.pt", True),
     "small + tool": ("checkpoints/sft-small/best.pt", True),
@@ -180,7 +181,7 @@ def pct(rows, key, cond=lambda r: True):
 
 
 def report(results: dict, fluency: dict, speed: dict) -> str:
-    order = lambda d: {k: d[k] for k in list(MODELS) + ["small (pretrained)"] if k in d}
+    order = lambda d: {k: d[k] for k in list(MODELS) + ["base (pretrained)", "small (pretrained)"] if k in d}
     results, fluency = order(results), order(fluency)
     L = ["# Stage 5 evaluation", "",
          f"Hand-written questions asked on {TODAY:%a %d %b %Y}; "
@@ -272,6 +273,7 @@ def main(argv=None) -> int:
         ckpts = {n: c for n, (c, _) in models.items()       # our models only: same tokenizer, comparable losses
                  if not n.startswith("tiny") and not Path(c).is_dir()}
         if not a.models:
+            ckpts["base (pretrained)"] = "checkpoints/base/best.pt"
             ckpts["small (pretrained)"] = "checkpoints/small/best.pt"
         saved.setdefault("fluency", {}).update(run_fluency(ckpts))
     if a.only in (None, "speed") and not a.models:
