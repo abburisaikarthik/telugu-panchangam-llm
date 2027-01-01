@@ -17,6 +17,9 @@ The trimmed Gemma it was fine-tuned from, text only with a Telugu and English vo
 [saikarthikabburi/gemma-4-e2b-te-trimmed](https://huggingface.co/saikarthikabburi/gemma-4-e2b-te-trimmed).
 The three fine-tuned models are in the collection [Telugu Panchangam LLM](https://huggingface.co/collections/saikarthikabburi/telugu-panchangam-llm-6b31c3313fa75cdc133de217),
 and the three base models in [Telugu base models](https://huggingface.co/collections/saikarthikabburi/telugu-base-models-6b37b561d617dd42feeab4cc).
+The 145 hand-written test questions are published as a benchmark that any model can be scored on:
+[saikarthikabburi/telugu-panchangam-benchmark](https://huggingface.co/datasets/saikarthikabburi/telugu-panchangam-benchmark)
+([below](#the-published-benchmark)).
 
 ![The chat page answering a question in Telugu, one in Tenglish and one in English, with the engine call under each answer](docs/chat-screenshot.jpg)
 
@@ -797,6 +800,23 @@ python -m telugu_llm.eval.run --models "round 2"
 
 `python -m telugu_llm.agent.chat` now uses the round-3 model (Stage 7).
 
+### The published benchmark
+
+The hand-written questions are on Hugging Face as a dataset,
+[saikarthikabburi/telugu-panchangam-benchmark](https://huggingface.co/datasets/saikarthikabburi/telugu-panchangam-benchmark),
+so that other models can be compared on them. It holds, for each question,
+what it should get and the engine's true result for every acceptable tool
+call, so scoring needs no engine; the tool's description (`tool.json`); a
+scorer that needs only the Python standard library
+([benchmark_score.py](telugu_llm/eval/benchmark_score.py), as `score.py`);
+and the answers of the 44M, 125M and Gemma models and the no-tool baseline.
+The export checks that `score.py` gives the same scores as `run.py` on every
+saved answer of those models, and a test keeps them in step.
+
+```powershell
+python -m telugu_llm.eval.export_benchmark   # -> release/hf/telugu-panchangam-benchmark
+```
+
 ## Stage 6: Serving
 
 The model now runs as a small web service: a JSON API, a streaming chat page,
@@ -1276,7 +1296,9 @@ telugu_llm/
                        fine-tuning, chat loop, evaluation
     gemma.py           Stage 8: Gemma 4 E2B QLoRA fine-tuning and agent
     gemma_vocab.py     Stage 8: text-only Gemma with a trimmed vocabulary
-  eval/                Stage 5: hand-written questions, scoring, model comparison
+  eval/                Stage 5: hand-written questions, scoring, model comparison;
+                       export_benchmark.py, benchmark_score.py, benchmark_card.md:
+                       the published benchmark
   serve/               Stage 6: HTTP server, chat page (static/), release export,
                        Hugging Face export and model card;
                        export_gemma.py, gemma_card.md, gemma_trimmed_card.md (Stage 8)
@@ -1300,6 +1322,7 @@ tests/
   test_stage7.py       capped mix, per-file cleaning, parallel tokenizing, backup
   test_round3.py       round-3 data: shapes, tool calls, no test question taught
   test_gemma.py        Gemma chat format and loss mask, memory-mapped embeddings
+  test_benchmark.py    the published benchmark's scorer agrees with run.py
 data/                  downloaded and cleaned text (not in Git)
 release/               Stage 6 release bundle (not in Git)
 ```
