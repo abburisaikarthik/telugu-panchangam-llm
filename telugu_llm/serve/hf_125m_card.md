@@ -3,7 +3,10 @@ license: cc-by-sa-4.0
 language:
   - te
   - en
+library_name: transformers
 pipeline_tag: text-generation
+base_model: saikarthikabburi/telugu-125m-base
+base_model_relation: finetune
 datasets:
   - ai4bharat/sangraha
   - wikimedia/wikipedia
@@ -14,67 +17,71 @@ tags:
   - function-calling
   - small-language-model
   - trained-from-scratch
-  - pytorch
 ---
 
 # Telugu Panchangam 125M
 
 A 122.7M-parameter Llama-style language model, trained from scratch on 6B
-tokens, that answers Telugu Panchangam (పంచాంగం) questions in Telugu,
-English and romanized Telugu ("repu rahukalam eppudu?"). It is the bigger
-sibling of [telugu-panchangam-44m](https://huggingface.co/saikarthikabburi/telugu-panchangam-44m),
+tokens on one rented GPU, that answers Telugu Panchangam (పంచాంగం) questions
+in Telugu, English and romanized Telugu ("repu rahukalam eppudu?"). It is the
+bigger sibling of [telugu-panchangam-44m](https://huggingface.co/saikarthikabburi/telugu-panchangam-44m),
 fine-tuned on the same conversations.
 
 **This model does not know the Panchangam. It needs a tool.** It writes a
 tool call, a separate calculation engine works out the times, and the model
-turns the result into an answer. The engine is in the
-[GitHub project](https://github.com/abburisaikarthik/telugu-panchangam-llm).
+turns the result into an answer. The engine is not part of this download; it
+is in the [GitHub project](https://github.com/abburisaikarthik/telugu-panchangam-llm).
 Without it, do not trust any time or date the model writes.
 
-## Files
-
-These are the PyTorch checkpoints from training, loaded with the project's own
-code (not `transformers`):
-
-| File | What |
-|---|---|
-| `sft3-base/best.pt` | **the fine-tuned model**: answers questions with the tool (491 MB) |
-| `best.pt` | the pretrained model, before fine-tuning: continues text (491 MB) |
-| `last.pt` | the last pretraining step with the optimizer state, to train further (1.5 GB) |
-| `tokenizer/telugu-bpe-16k.json` | the tokenizer (16,384 tokens) |
-| `config.json`, `log.jsonl` | pretraining settings and log (loss, samples every 250 steps) |
-| `sft3-base/log.jsonl` | fine-tuning log |
+It is a fine-tune of [telugu-125m-base](https://huggingface.co/saikarthikabburi/telugu-125m-base),
+the same model after pretraining only, before it learned to call the tool.
 
 ## Use it
 
 ```
-pip install torch huggingface_hub "telugu-panchangam @ git+https://github.com/abburisaikarthik/telugu-panchangam-llm"
+pip install torch transformers "telugu-panchangam @ git+https://github.com/abburisaikarthik/telugu-panchangam-llm"
 ```
 
 ```python
-from datetime import date
-from huggingface_hub import hf_hub_download
-from telugu_llm.agent.chat import Agent
+import json
+from transformers import AutoModelForCausalLM, AutoTokenizer
+from telugu_llm.agent import tool                                  # the Panchangam engine
+from telugu_llm.agent.chat_format import dumps, system_prompt
 
-repo = "saikarthikabburi/telugu-panchangam-125m-checkpoints"
-agent = Agent(hf_hub_download(repo, "sft3-base/best.pt"),
-              tokenizer=hf_hub_download(repo, "tokenizer/telugu-bpe-16k.json"))
+name = "{repo_id}"
+tok = AutoTokenizer.from_pretrained(name)
+model = AutoModelForCausalLM.from_pretrained(name)
 
-q = "Repu nenu Vijayawada lo 10 gantalaki interview ki veltunna, aa time lo rahukalam undemo cheppandi"
-turn = agent.ask(q, date(2026, 12, 20))         # leave out the date for today in India
-print(turn.tool_call)                           # what the model asked the engine
-print(turn.answer)
+def generate(messages):
+    enc = tok.apply_chat_template(messages, add_generation_prompt=True,
+                                  return_tensors="pt", return_dict=True)
+    return model.generate(**enc)[0, enc["input_ids"].shape[1]:]
+
+today = tool.today_ist()
+messages = [{"role": "system", "content": system_prompt(today, "hyderabad")},
+            {"role": "user", "content": "repu rahukalam eppudu?"}]
+
+out = generate(messages)
+if out[0] == tok.convert_tokens_to_ids("<|tool_call|>"):           # the model asks for the tool
+    call = tok.decode(out, skip_special_tokens=True)
+    print("tool call:", call)
+    result = tool.run(json.loads(call), today)                     # the engine answers
+    messages += [{"role": "tool_call", "content": call},
+                 {"role": "tool_result", "content": dumps(result)}]
+    out = generate(messages)                                       # the model writes the reply
+print(tok.decode(out, skip_special_tokens=True))
 ```
 
 ```
-{'date': 'tomorrow', 'city': 'vijayawada', 'fields': ['rahu_kalam']}
-repu (21 Dec 2026, Monday) Vijayawada lo rahukalam 07:54 AM - 09:18 AM.
+tool call: {"date":"tomorrow","city":"hyderabad","fields":["rahu_kalam"]}
+repu (21 Dec 2026, Monday) Hyderabad lo rahukalam 08:04 AM - 09:28 AM.
 ```
 
-The default city is Hyderabad. `Agent` runs the
-tool loop: the model's tool call goes to the engine, and the engine's result
-goes back to the model for the reply. It handles one question at a time, not a
-longer chat.
+The output above is for a question asked on 20 December 2026.
+
+The system message must look exactly like
+`today: 2026-12-20 (Sunday). default city: hyderabad`. The model was trained
+only with that form. It handles one question at a time, not a longer chat.
 
 ## Results
 
@@ -93,13 +100,11 @@ model and Google's Gemma 4 E2B fine-tuned on the same conversations:
 made up. The author wrote the questions, and the small categories move by
 several points for each question.
 
-An answer takes about 0.8 s on an NVIDIA A40.
-
 ## Limits
 
 * **It can misread a question and answer confidently.** It mixed up sunrise
   and sunset twice, and read "Christmas" as today. Show the tool call next to
-  the answer.
+  the answer, as the project's chat page does.
 * **It sometimes calls the tool for small talk** ("Good evening!" got the
   day's good times) and sometimes declines an easy question
   ("రాహుకాళం ఎప్పుడు", with a typo).
@@ -116,32 +121,26 @@ An answer takes about 0.8 s on an NVIDIA A40.
 
 | | |
 |---|---|
-| Architecture | Llama-style: RMSNorm, RoPE, SwiGLU, grouped-query attention, tied embeddings |
+| Architecture | `LlamaForCausalLM`: RMSNorm, RoPE, SwiGLU, grouped-query attention, tied embeddings |
 | Size | 16 layers, width 768, 12 query and 4 key/value heads, feed-forward 2,304 |
 | Parameters | 122,708,736 |
 | Context | 1,024 tokens |
 | Tokenizer | byte-level BPE, 16,384 tokens, trained for this project |
-| Weights | PyTorch state dict, float32 |
+| Weights | float16 `safetensors` (loads as float32) |
+
+It was written and trained in plain PyTorch, then converted to the Llama
+layout. The converted model picks the same next token as the original at every
+step of the 145 test answers.
 
 ## Training
 
-1. **Pretraining:** 6B tokens (11,445 steps of 524k tokens) in 20 h 40 min on
-   one rented NVIDIA A40, at 84k tokens/s. Peak learning rate 6e-4, cosine decay
-   to 10%, AdamW, bf16, `torch.compile`. `best.pt` is step 11,250.
+1. **Pretraining:** 6B tokens in 20 h 40 min on one rented NVIDIA A40
+   ([telugu-125m-base](https://huggingface.co/saikarthikabburi/telugu-125m-base)).
 2. **Fine-tuning:** about 45,000 generated question, tool call and answer
    conversations, 1 epoch at learning rate 1e-4, with pretraining text mixed
    into every step so that it keeps its Telugu. 12 minutes on the same GPU.
 
 Pretraining, fine-tuning and evaluation cost about $45 of rented GPU time.
-
-Loss on held-out text (lower is better), same windows for both models:
-
-| Text | 44M | 125M |
-|---|---:|---:|
-| Telugu web text (Sangraha) | 3.50 | **3.01** |
-| Telugu Wikipedia | 2.78 | **2.51** |
-| English (Simple Wikipedia) | 2.64 | **2.44** |
-| Romanized Telugu | 3.14 | **2.60** |
 
 | Data | Licence |
 |---|---|

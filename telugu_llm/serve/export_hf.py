@@ -2,6 +2,8 @@
 
     pip install safetensors transformers
     python -m telugu_llm.serve.export_hf --repo-id <user>/telugu-panchangam-44m
+    python -m telugu_llm.serve.export_hf --src release/telugu-panchangam-125m --out release/hf/telugu-panchangam-125m \
+        --card telugu_llm/serve/hf_125m_card.md --answers artifacts/eval/answers-base-tool-round-3.jsonl
 
 Reads release/telugu-panchangam-44m (see export.py) and writes
 release/hf/telugu-panchangam-44m. Nothing is uploaded.
@@ -90,7 +92,7 @@ def llama_config(cfg: dict, ids: dict):
         dtype="float32")               # stored as float16, computed in float32
 
 
-def convert(src: Path, out: Path, repo_id: str) -> None:
+def convert(src: Path, out: Path, repo_id: str, card: Path = CARD) -> None:
     from safetensors.torch import save_file
     from tokenizers import Tokenizer
     from transformers import GenerationConfig, PreTrainedTokenizerFast
@@ -115,16 +117,16 @@ def convert(src: Path, out: Path, repo_id: str) -> None:
         model_input_names=["input_ids", "attention_mask"])
     fast.chat_template = CHAT_TEMPLATE
     fast.save_pretrained(out)
-    (out / "README.md").write_text(CARD.read_text(encoding="utf-8").replace("{repo_id}", repo_id),
+    (out / "README.md").write_text(card.read_text(encoding="utf-8").replace("{repo_id}", repo_id),
                                    encoding="utf-8", newline="\n")
 
 
-def conversations() -> list[list[dict]]:
+def conversations(answers: Path = ANSWERS) -> list[list[dict]]:
     """The saved Stage 5 hand-written questions as full conversations."""
     from telugu_llm.agent import tool
     from telugu_llm.agent.chat_format import dumps, system_prompt
     out = []
-    for line in open(ANSWERS, encoding="utf-8"):
+    for line in open(answers, encoding="utf-8"):
         r = json.loads(line)
         if r["set"] != "handwritten":
             continue
@@ -141,7 +143,7 @@ def conversations() -> list[list[dict]]:
 
 
 @torch.no_grad()
-def check(src: Path, out: Path) -> list[str]:
+def check(src: Path, out: Path, answers: Path = ANSWERS) -> list[str]:
     """Compare the converted folder with our model. Returns the problems."""
     from transformers import AutoModelForCausalLM, AutoTokenizer
 
@@ -159,7 +161,7 @@ def check(src: Path, out: Path) -> list[str]:
     # whole conversations in one pass each; the GPU makes this quick
     device = "cuda" if torch.cuda.is_available() else "cpu"
     ours.model.to(device), hf.to(device)
-    convs, worst, steps, wrong, ids_differ = conversations(), 0.0, 0, 0, 0
+    convs, worst, steps, wrong, ids_differ = conversations(answers), 0.0, 0, 0, 0
     for msgs in convs:
         ids, mask = ours.ct.encode(msgs)
         ids_differ += tok.apply_chat_template(msgs, tokenize=True, return_dict=False) != ids
@@ -199,10 +201,13 @@ def main(argv=None) -> int:
                     help="Hugging Face repo name, used in the model card's example")
     ap.add_argument("--src", type=Path, default=SRC)
     ap.add_argument("--out", type=Path, default=OUT)
+    ap.add_argument("--card", type=Path, default=CARD, help="model card; {repo_id} is filled in")
+    ap.add_argument("--answers", type=Path, default=ANSWERS,
+                    help="saved Stage 5 answers: the conversations both versions must agree on")
     a = ap.parse_args(argv)
     sys.stdout.reconfigure(encoding="utf-8")
-    convert(a.src, a.out, a.repo_id)
-    problems = check(a.src, a.out)
+    convert(a.src, a.out, a.repo_id, a.card)
+    problems = check(a.src, a.out, a.answers)
     for p in problems:
         print("PROBLEM:", p)
     for f in sorted(a.out.iterdir()):

@@ -7,14 +7,16 @@ A small Telugu language model, built from scratch, that answers Panchangam
 on Hugging Face (84 MB, loads with `transformers`). The pretrained base model,
 before fine-tuning, is [saikarthikabburi/telugu-44m-base](https://huggingface.co/saikarthikabburi/telugu-44m-base).
 The 125M model, pretrained on 6B tokens on a rented GPU, answers more questions right (89% vs 82%):
-[saikarthikabburi/telugu-panchangam-125m-checkpoints](https://huggingface.co/saikarthikabburi/telugu-panchangam-125m-checkpoints)
-(PyTorch checkpoints for this project's code, [Stage 7](#result-the-125m-model)).
+[saikarthikabburi/telugu-panchangam-125m](https://huggingface.co/saikarthikabburi/telugu-panchangam-125m)
+(245 MB, [Stage 7](#result-the-125m-model)); its base model is
+[saikarthikabburi/telugu-125m-base](https://huggingface.co/saikarthikabburi/telugu-125m-base).
 Google's Gemma 4 E2B fine-tuned on the same conversations answers more questions right
 (92% vs 82%): [saikarthikabburi/telugu-panchangam-gemma4-e2b](https://huggingface.co/saikarthikabburi/telugu-panchangam-gemma4-e2b)
 (5.8 GB, [Stage 8](#stage-8-fine-tuning-a-pretrained-model-gemma-4-e2b)).
 The trimmed Gemma it was fine-tuned from, text only with a Telugu and English vocabulary, is
 [saikarthikabburi/gemma-4-e2b-te-trimmed](https://huggingface.co/saikarthikabburi/gemma-4-e2b-te-trimmed).
-All five are in one collection: [Telugu Panchangam LLM](https://huggingface.co/collections/saikarthikabburi/telugu-panchangam-llm).
+The three fine-tuned models are in the collection [Telugu Panchangam LLM](https://huggingface.co/collections/saikarthikabburi/telugu-panchangam-llm-6b31c3313fa75cdc133de217),
+and the three base models in [Telugu base models](https://huggingface.co/collections/saikarthikabburi/telugu-base-models-6b37b561d617dd42feeab4cc).
 
 ![The chat page answering a question in Telugu, one in Tenglish and one in English, with the engine call under each answer](docs/chat-screenshot.jpg)
 
@@ -1115,17 +1117,23 @@ gets a tool call ("Good evening!" got the day's good times, "ఈరోజు
 and Christmas became today. Fine-tuning cost it about 0.1 of text loss
 (Telugu web text 3.01 → 3.12), still well below the 44M model's 3.50.
 
-Published as [saikarthikabburi/telugu-panchangam-125m-checkpoints](https://huggingface.co/saikarthikabburi/telugu-panchangam-125m-checkpoints):
-the fine-tuned model (`sft3-base/best.pt`), the pretrained one (`best.pt`),
-the last training state with its optimizer (`last.pt`), the tokenizer and
-the logs. They load with this project's code
-(`Agent(path, tokenizer=...)`), not `transformers`. Server logs:
-[artifacts/pretrain/base-a40/](artifacts/pretrain/base-a40/).
+Published like the 44M model, converted to the Llama layout so that they
+load with plain `AutoModelForCausalLM` (float16, 245 MB each):
+[saikarthikabburi/telugu-panchangam-125m](https://huggingface.co/saikarthikabburi/telugu-panchangam-125m)
+(fine-tuned, with the chat template) and
+[saikarthikabburi/telugu-125m-base](https://huggingface.co/saikarthikabburi/telugu-125m-base)
+(pretrained). In float16 the fine-tuned model is right on the same 128
+questions with all 145 answers unchanged, and both converted models choose the
+same next token as the originals at every step of the 145 answers. The full
+training checkpoints, including the last step with its optimizer state, stay
+in a private repo. Server logs: [artifacts/pretrain/base-a40/](artifacts/pretrain/base-a40/).
 
 ```bash
 python -m telugu_llm.agent.round3                  # -> data/sft3 (3 min)
 python -m telugu_llm.agent.finetune --base checkpoints/base/best.pt --data data/sft3 --replay 1 --lr 1e-4 --epochs 1 --out checkpoints/sft3-base
 python -m telugu_llm.eval.run --models "base"
+python -m telugu_llm.serve.export --ckpt checkpoints/sft3-base/best.pt --name telugu-panchangam-125m   # float16, checked
+python -m telugu_llm.serve.export_hf --src release/telugu-panchangam-125m --out release/hf/telugu-panchangam-125m --repo-id <user>/telugu-panchangam-125m --card telugu_llm/serve/hf_125m_card.md --answers artifacts/eval/answers-base-tool-round-3.jsonl
 ```
 
 ## Stage 8: Fine-tuning a pretrained model (Gemma 4 E2B)
@@ -1273,7 +1281,7 @@ telugu_llm/
                        Hugging Face export and model card;
                        export_gemma.py, gemma_card.md, gemma_trimmed_card.md (Stage 8)
   pretrain/backup.py   Stage 7: checkpoint backup to a private Hugging Face repo
-  serve/hf_125m_card.md  Stage 7: the 125M model card
+  serve/hf_125m_card.md, hf_125m_base_card.md  Stage 7: the 125M model cards
 cloud/                 Stage 7: setup, data, benchmark and training scripts
 artifacts/tokenizer/   trained tokenizers and report
 artifacts/pretrain/    training logs and settings (base-a40/: the 125M run)
